@@ -1,7 +1,7 @@
-![Logo of the project](https://raw.githubusercontent.com/jehna/readme-best-practices/master/sample-logo.png)
+![Logo of the project](https://raw.githubusercontent.com/Celtors/storage/main/pikachu.jpg)
 
-# Name of the project
-> Additional information or tagline
+# POKEMON PROJECT
+> Presented in prolog. 
 
 A brief description of your project, what it is used for and how does life get
 awesome when someone starts to use it.
