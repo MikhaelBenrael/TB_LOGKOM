@@ -13,7 +13,7 @@ pokemonRarity(Species, Rarity)
 skill (M)
 skillType (M, Type)
 skillStrength (M, Strength)
-rarityExpGained(Rarity, ExpGained)
+rarityExpNeeded(Rarity, ExpGained)
 rarityExpGiven(Rarity, ExpGiven)
 
 rarityCatchRate(Rarity, CatchRate)
