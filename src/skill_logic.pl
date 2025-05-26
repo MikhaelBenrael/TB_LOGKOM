@@ -50,7 +50,7 @@ skillStrength(iceShard, 40).
 pokemonSkills(charmander, scratch, 0).
 pokemonSkills(charmander, ember, 5).
 pokemonSkills(squirtle, tackle, 0).
-pokemonSkills(squirtle, waterGun, 5)
+pokemonSkills(squirtle, waterGun, 5).
 pokemonSkills(charmeleon, ember, 0).
 pokemonSkills(charmeleon, fireSpin, 5).
 pokemonSkills(wartortle, waterGun, 0).
