@@ -45,8 +45,9 @@ nextEvolution(Pokemon, Expneeded):-
 
 evolution(Pokemon) :-
     nextEvolution(Pokemon, Expeneded),
-    (Expneeded =:= 1 -> /*lakukan evolusi*/
-    ;Expneeded \== 0 -> /*tidak dilakukan evolusi*/).
+    Expneeded =:= 1,
+    pokemonEvolution(Pokemon, NextPokemon),
+    Pokemon is NextPokemon.
 
 nextLevelUp(Pokemon, ExpTreshold, Ready):-
     pokemonRarity(Pokemon, Rarity),
@@ -59,11 +60,12 @@ nextLevelUp(Pokemon, ExpTreshold, Ready):-
 levelUp(Pokemon):-
     nextLevelUp(Pokemon, ExpTreshold, Ready),
     pokemonCurrentStats(Pokemon, MaxHP, Atk, Def),
-    (Ready =:= 1 -> MaxHP is MaxHP + 2, Atk is Atk + 1, Def is Def + 1
-    ; Ready =:= 0 -> write("Belum bisa level Up")
-    ).
+    Ready =:= 1, 
+    MaxHP is MaxHP + 2,
+    Atk is Atk + 1, 
+    Def is Def + 1.
     
-playerInGrass(Player):-
+playerInGrass(Player):-.
 initiateEncounter(Action, PokemonEncounter):-
     write("Kamu telah menemukan "), write(PokemonEncounter), write(" dengan rarity "), pokemonRarity(PokemonEncounter, Rarity), write(Rarity), nl.
     write("Pilih opsi : "), nl,
