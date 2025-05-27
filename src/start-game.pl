@@ -1,15 +1,15 @@
 startGame :-
-    /*Selamat datang/
+    /*Selamat datang*/
     write('Selamat Datang di game Pokemon buatan KalahCepat!'), nl,
     write('Sebelum mulai, boleh kali pilih pokemon startermu.'), nl, nl,
 
-   /*Starter/
+   /*Starter*/
     write('Maap yak baru 3 ini doang:'), nl,
     write('1. Charmander (Fire)'), nl,
     write('2. Squirtle (Water)'), nl,
     write('3. Pidgey (Flying)'), nl, nl,
 
-    /*Pemilihan starter/
+    /*Pemilihan starter*/
     repeat,
     write('Choose your first starter (1-3): '),
     read(Choice1),
@@ -20,17 +20,17 @@ startGame :-
     read(Choice2),
     validateStarterChoice(Choice2, Starter2), !,
 
-    /*Posisikan player di map/
+    /*Posisikan player di map*/
     random(0, 8, X),
     random(0, 8, Y),
     asserta(playerCoord(X, Y)),
 
-    /*Buat inventory/
+    /*Buat inventory*/
     makeList(20, pokeball, Pokeballs),
     makeList(20, empty, PokemonSlots),
     asserta(playerInventory(Pokeballs, PokemonSlots)),
 
-    /*masukin starter ke party/
+    /*masukin starter ke party*/
     asserta(playerParty(p1, Starter1)),
     asserta(playerParty(p2, Starter2)),
     asserta(partyList([p1, p2])),
@@ -38,11 +38,11 @@ startGame :-
     initPokemon(p1, Starter1),
     initPokemon(p2, Starter2),
 
-   /*Set pokemon yg dimainkan/
+   /*Set pokemon yg dimainkan*/
     asserta(currentPokemonOut(p1)),
     asserta(currentTurn(20)),
 
-    /*Map/
+    /*Map*/
     setupMap,
 
     /* Gas main */
@@ -50,7 +50,7 @@ startGame :-
     write('Your starters: '), write(Starter1), write(' and '), write(Starter2), nl,
     write('You have 20 moves to defeat the final boss!'), nl, nl.
 
-/*Cek pemilihan starter/
+/*Cek pemilihan starter*/
 validateStarterChoice(1, charmander) :- !.
 validateStarterChoice(2, squirtle) :- !.
 validateStarterChoice(3, pidgey) :- !.
