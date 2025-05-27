@@ -1,3 +1,9 @@
+:- consult('map.pl').
+:- consult('core-logic.pl').
+:- consult('leveling.pl').
+:- consult('skill_logic.pl').
+
+
 startGame :-
     /*Selamat datang*/
     write('Selamat Datang di game Pokemon buatan KalahCepat!'), nl,
@@ -25,18 +31,11 @@ startGame :-
     random(0, 8, Y),
     asserta(playerCoord(X, Y)),
 
-    /*Buat inventory*/
-    makeList(20, pokeball, Pokeballs),
-    makeList(20, empty, PokemonSlots),
-    asserta(playerInventory(Pokeballs, PokemonSlots)),
-
     /*masukin starter ke party*/
     asserta(playerParty(p1, Starter1)),
     asserta(playerParty(p2, Starter2)),
     asserta(partyList([p1, p2])),
 
-    initPokemon(p1, Starter1),
-    initPokemon(p2, Starter2),
 
    /*Set pokemon yg dimainkan*/
     asserta(currentPokemonOut(p1)),
