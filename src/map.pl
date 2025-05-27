@@ -5,9 +5,9 @@
 ]).
 
 /* biar ga error dulu ya*/
-mapCell(ya, ya, ya).
-playerCoord(ya, ya).
-currentTurn(ya).
+mapCell(dummy, dummy, dummy).
+playerCoord(dummy, dummy).
+currentTurn(dummy).
 
 /* Simbol peta */
 cell_symbol(kosong, '.').
@@ -33,7 +33,7 @@ setupMap :-
         )
     ),
 
-    /* Masukin rumput, common, rare, epic, legendary di petak rumput (hidden) */*/
+    /* Masukin rumput, common, rare, epic, legendary di petak rumput (hidden) */
     grassCount(GC), placeRandom(GC, rumput),
     commonCount(CC), placeRandomOnType(CC, common, kosong),
     rareCount(RC), placeRandomOnType(RC, hidden, rumput),
