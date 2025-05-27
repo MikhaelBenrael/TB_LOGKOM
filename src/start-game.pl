@@ -1,8 +1,5 @@
 :- consult('map.pl').
 :- consult('core-logic.pl').
-:- consult('leveling.pl').
-:- consult('skill_logic.pl').
-
 
 startGame :-
     /*Selamat datang*/
@@ -36,7 +33,11 @@ startGame :-
     asserta(playerParty(p2, Starter2)),
     asserta(partyList([p1, p2])),
 
-
+    /* Inisialisasi inventory dengan 20 pokeball dan 20 slot kosong untuk pokemon */
+    makeList(20, pokeball, Pokeballs),
+    makeList(20, empty, PokemonSlots),
+    asserta(playerInventory(Pokeballs, PokemonSlots)),
+    
    /*Set pokemon yg dimainkan*/
     asserta(currentPokemonOut(p1)),
     asserta(currentTurn(20)),
@@ -55,3 +56,10 @@ validateStarterChoice(2, squirtle) :- !.
 validateStarterChoice(3, pidgey) :- !.
 validateStarterChoice(_, _) :-
     write('Gausa aneh2, pilih 1 - 3.'), nl, fail.
+
+makeList(0, _, []) :- !.
+makeList(N, Elem, [Elem | Tail]) :-
+    N > 0,
+    N1 is N - 1,
+    makeList(N1, Elem, Tail).
+
