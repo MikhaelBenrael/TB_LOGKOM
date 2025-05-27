@@ -1,6 +1,11 @@
 :- consult('map.pl').
-:- consult('core-logic.pl').
 
+:- dynamic([
+    playerParty/2,
+    partyList/1,
+    playerInventory/2,
+    currentPokemonOut/1
+]).
 startGame :-
     /*Selamat datang*/
     write('Selamat Datang di game Pokemon buatan KalahCepat!'), nl,
@@ -23,10 +28,6 @@ startGame :-
     read(Choice2),
     validateStarterChoice(Choice2, Starter2), !,
 
-    /*Posisikan player di map*/
-    random(0, 8, X),
-    random(0, 8, Y),
-    asserta(playerCoord(X, Y)),
 
     /*masukin starter ke party*/
     asserta(playerParty(p1, Starter1)),
@@ -38,7 +39,6 @@ startGame :-
     makeList(20, empty, PokemonSlots),
     asserta(playerInventory(Pokeballs, PokemonSlots)),
     
-   /*Set pokemon yg dimainkan*/
     asserta(currentPokemonOut(p1)),
     asserta(currentTurn(20)),
 
