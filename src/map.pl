@@ -5,15 +5,13 @@
 ]).
 
 /* biar ga error dulu ya*/
-mapCell(dummy, dummy, dummy).
-playerCoord(dummy, dummy).
-currentTurn(dummy).
 
 /* Simbol peta */
-cell_symbol(kosong, '.').
-cell_symbol(rumput, '#').
+cell_symbol(empty, '.').
+cell_symbol(grass, '#').
 cell_symbol(player, 'P').
 cell_symbol(common, 'C').
+cell_symbol(hidden, ' ').
 
 /* Jumlah objek peta */
 grassCount(32).
@@ -29,28 +27,28 @@ setupMap :-
     /* Set semua petak jadi empty */
     forall(between(0,7,Y),
         forall(between(0,7,X),
-            asserta(mapCell(X, Y, kosong))
+            asserta(mapCell(X, Y, empty))
         )
     ),
 
-    /* Masukin rumput, common, rare, epic, legendary di petak rumput (hidden) */
-    grassCount(GC), placeRandom(GC, rumput),
-    commonCount(CC), placeRandomOnType(CC, common, kosong),
-    rareCount(RC), placeRandomOnType(RC, hidden, rumput),
-    epicCount(EC), placeRandomOnType(EC, hidden, rumput),
-    legendaryCount(LC), placeRandomOnType(LC, hidden, rumput),
+    /* Masukin grass, common, rare, epic, legendary di petak grass (hidden) */
+    grassCount(GC), placeRandom(GC, grass),
+    commonCount(CC), placeRandomOnType(CC, common, empty),
+    rareCount(RC), placeRandomOnType(RC, hidden, grass),
+    epicCount(EC), placeRandomOnType(EC, hidden, grass),
+    legendaryCount(LC), placeRandomOnType(LC, hidden, grass),
 
-    /* Tempatkan player secara acak di petak kosong */
+    /* Tempatkan player secara acak di petak empty */
     placePlayer.
 
-/* Menempatkan N objek Obj secara acak pada cell yang kosong (empty) */
+/* Menempatkan N objek Obj secara acak pada cell yang empty (empty) */
 placeRandom(0, _) :- !.
 placeRandom(N, Obj) :-
     random(0, 8, X),
     random(0, 8, Y),
-    mapCell(X, Y, kosong),
+    mapCell(X, Y, empty),
     !,
-    retract(mapCell(X, Y, kosong)),
+    retract(mapCell(X, Y, empty)),
     asserta(mapCell(X, Y, Obj)),
     N1 is N - 1,
     placeRandom(N1, Obj).
@@ -70,13 +68,13 @@ placeRandomOnType(N, Obj, TargetType) :-
 placeRandomOnType(N, Obj, TargetType) :-
     placeRandomOnType(N, Obj, TargetType). 
 
-/* Tempatkan player di petak kosong secara acak */
+/* Tempatkan player di petak empty secara acak */
 placePlayer :-
     random(0, 8, X),
     random(0, 8, Y),
-    mapCell(X, Y, kosong),
+    mapCell(X, Y, empty),
     !,
-    retract(mapCell(X, Y, kosong)),
+    retract(mapCell(X, Y, empty)),
     asserta(mapCell(X, Y, player)),
     retractall(playerCoord(_, _)),
     asserta(playerCoord(X, Y)).
@@ -92,3 +90,4 @@ printMap :-
          nl
         )
     ).
+
