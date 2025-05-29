@@ -5,9 +5,11 @@
 :- dynamic(pokemonCurrentSkills/3). 
 :- dynamic(pokemonCurrentStatus/3). 
 :- dynamic(pokemonCurrentActionStatus/2). 
-:- dynamic(pokemonBattlingStats/3). 
+:- dynamic(pokemonBattlingStats/3).
+:- dynamic(currentPokemonId/1).
+:- dynamic(currentPokemonLoaded/2). % Daftar Pokemon dengan Speciesnya yang sedang relevan di Game
 :- dynamic(currentPokemonOut/1). 
-:- dynamic(currentOpponent/2).
+:- dynamic(currentOpponent/1).
 :- dynamic(playerInBattle/1).
 :- dynamic(playerInventory/1).
 :- dynamic(playerParty/2).

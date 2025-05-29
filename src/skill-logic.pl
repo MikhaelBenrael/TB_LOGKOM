@@ -97,7 +97,7 @@ battle :-
 exitbattle :-
     retract(playerInBattle(player)),
     retractall(currentPokemonOut(_)),
-    retractall(currentOpponent(_, _)),
+    retractall(currentOpponent(_)),
     retractall(pokemonCurrentStatus(_,_,_)),
     retractall(pokemonBattlingStats(_,_,_)),
     retractall(pokemonCurrentHP(_,_,_)), !.

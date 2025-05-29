@@ -50,3 +50,27 @@ rightWrite(String, LineLength) :-
     repeatWrite(' ', TotalSpace),
     write(String), !.
 
+generateNewPokemonId(PokemonId) :- 
+    (currentPokemonId(I); I is 0),
+    retractall(currentPokemonId(_)),
+    INew is I + 1,
+    (retractall(currentPokemonId(_)); true),
+    asserta(currentPokemonId(INew)),
+    numberToString(INew, INewString),
+    combineString('p', INewString, PokemonId),
+    !.
+
+generatePokemon(Species, Lvl, Id) :-
+    generateNewPokemonId(Id),
+    pokemonBaseStats(Species, BaseHP, BaseAtk, BaseDef),
+    HP is BaseHP + (Lvl - 1)*2,
+    Atk is BaseAtk + Lvl - 1,
+    Def is BaseDef + Lvl - 1,
+    pokemonSkills(Species, Skill1, 0),
+    ((Lvl >= 5, pokemonSkills(Species, Skill2, 5)); Skill2 = none),
+    asserta(currentPokemonLoaded(Id, Species)),
+    asserta(pokemonCurrentLevel(Id, Lvl)),
+    asserta(pokemonCurrentStats(Id, HP, Atk, Def)),
+    asserta(pokemonCurrentHP(Id, HP)),
+    asserta(pokemonCurrentSkills(Id, Skill1, Skill2)), !.
+    
