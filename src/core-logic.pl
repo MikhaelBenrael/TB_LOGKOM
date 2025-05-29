@@ -9,7 +9,7 @@
 
 showBag :-
     write('Isi tas kamu:'), nl,
-    findall(Item, playerInventory(Item), Items),
+    findall(Item, playerInventory(_, Item), Items),
     ( Items == [] -> write('- Kosong -'), nl ; list_inventory(Items) ), nl.
 
 list_inventory([]).

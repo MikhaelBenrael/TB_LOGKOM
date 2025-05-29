@@ -169,3 +169,6 @@ commonCount(10).
 rareCount(5).
 epicCount(3).
 legendaryCount(1).
+
+maxPartySlots(4).
+maxInventorySlots(40).

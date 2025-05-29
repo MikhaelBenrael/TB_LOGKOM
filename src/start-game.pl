@@ -37,10 +37,10 @@ startGame :-
     assertz(playerParty(player, p1)),
     assertz(playerParty(player, p2)),
 
-    /* Inisialisasi inventory dengan 20 pokeball dan 20 slot kosong untuk pokemon */
-    makeList(20, pokeball, Pokeballs),
-    makeList(20, empty, PokemonSlots),
-    asserta(playerInventory(Pokeballs, PokemonSlots)),
+    /* Inisialisasi inventory dengan 20 pokeball*/
+    maxInventorySlots(maxSlots),
+    initiateInventory(maxSlots),
+    insertToInventory(pokeball, 20),
     
     asserta(currentPokemonOut(p1)),
     asserta(currentTurn(20)),

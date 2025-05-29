@@ -73,4 +73,32 @@ generatePokemon(Species, Lvl, Id) :-
     asserta(pokemonCurrentStats(Id, HP, Atk, Def)),
     asserta(pokemonCurrentHP(Id, HP)),
     asserta(pokemonCurrentSkills(Id, Skill1, Skill2)), !.
+
+initiateInventory(0) :- !.
+initiateInventory(N) :-
+    Next is N - 1,
+    initiateInventory(Next),
+    numberToString(N, NString),
+    combine('i', NString, InventoryId),
+    assertz(playerInventory(InventoryId, empty)), !.
+
+fillRest([]) :- , !.
+fillRest([F|L]) :-
+    assertz(playerInventory(F, empty)),
+    fillRest(L), !.
+
+
+insertToInventory(_, 0) :- !.
+insertToInventory(Item, Amount) :-
+    Next is Amount - 1,
+    insertToInventory(Item, Next),
+    findall(X, playerInventory(X, empty), [FirstSlotFound|Rest]),
+    (FirstSlotFound \= []; (!, write('Error: Inventory Full'), fail)),
+    retractall(playerInventory(_, empty)),
+    assertz(playerInventory(FirstSlotFound, Item)),
+    fillRest(Rest), !.
+
+
+    
+
     
