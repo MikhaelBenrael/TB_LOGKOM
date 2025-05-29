@@ -1,71 +1,9 @@
 % === FAKTA STATIS === 
+:- include('static-facts').
 
-% Daftar Spesies Pokemon
-pokemon(charmander).
-pokemon(squirtle).
-pokemon(pidgey).
-pokemon(charmeleon).
-pokemon(wartortle).
-pokemon(pikachu).
-pokemon(geodude).
-pokemon(snorlax).
-pokemon(articuno).
 
-% Daftar Tipe Pokemon
-pokemonType(charmander, fire).
-pokemonType(squirtle, water).
-pokemonType(pidgey, flying).
-pokemonType(charmeleon, fire).
-pokemonType(wartortle, water).
-pokemonType(pikachu, electric).
-pokemonType(geodude, rock).
-pokemonType(snorlax, normal).
-pokemonType(articuno, ice).
-
-% Statistik Dasar Pokemon (HP, ATK, DEF)
-pokemonBaseStats(charmander, 35, 15, 10).
-pokemonBaseStats(squirtle, 40, 12, 15).
-pokemonBaseStats(pidgey, 30, 14, 10).
-pokemonBaseStats(charmeleon, 45, 20, 15).  
-pokemonBaseStats(wartortle, 50, 15, 20).   
-pokemonBaseStats(pikachu, 30, 16, 10).
-pokemonBaseStats(geodude, 30, 20, 25).
-pokemonBaseStats(snorlax, 70, 30, 20).
-pokemonBaseStats(articuno, 60, 28, 35).
-
-% Catch Rare Berdasarkan Rarity
-rarityCatchRate(common, 40).
-rarityCatchRate(rare, 30).
-rarityCatchRate(epic, 25).
-rarityCatchRate(legendary, 20).
-
-% Efektivitas Tipe
-% Format: typeEffectiveness(TypeAttack, TypeTarget, Modifier).
-typeEffectiveness(fire, water, 0.5).
-typeEffectiveness(fire, ice, 1.5).
-typeEffectiveness(fire, rock, 0.5).
-typeEffectiveness(water, fire, 1.5).
-typeEffectiveness(water, rock, 1.5).
-typeEffectiveness(water, electric, 0.5).
-typeEffectiveness(electric, water, 1.5).
-typeEffectiveness(electric, flying, 1.5).
-typeEffectiveness(electric, rock, 0.5).
-typeEffectiveness(flying, electric, 0.5).
-typeEffectiveness(flying, rock, 0.5).
-typeEffectiveness(flying, ice, 0.5).
-typeEffectiveness(rock, fire, 1.5).
-typeEffectiveness(rock, flying, 1.5).
-typeEffectiveness(rock, ice, 1.5).
-typeEffectiveness(rock, water, 0.5).
-typeEffectiveness(ice, flying, 1.5).
-typeEffectiveness(ice, fire, 0.5).
-typeEffectiveness(ice, rock, 0.5).
-typeEffectiveness(ice, water, 0.5).
-typeEffectiveness(normal, rock, 0.5).
-
-% === FAKTA DINAMIS === 
-:- dynamic(playerInventory/1).
-:- dynamic(playerParty/2).
+% === FAKTA DINAMIS ===
+:- include('dynamic-facts').
 
 % === IMPLEMENTASI RULES ===
 

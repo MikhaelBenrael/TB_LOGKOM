@@ -1,36 +1,9 @@
 % === FAKTA STATIS === 
+:- include('static-facts').
 
-% Evolusi Pokemon
-pokemonEvolution(charmander, chameleon).
-pokemonEvolution(squirtle, wartortle).
-
-% Daftar Rarity Pokemon
-pokemonRarity(charmander, common).
-pokemonRarity(squirtle, common).
-pokemonRarity(pidgey, common).
-pokemonRarity(chameleon, common).
-pokemonRarity(wartortle, common).
-pokemonRarity(pikachu, rare).
-pokemonRarity(geodude, rare).
-pokemonRarity(snorlax, epic).
-pokemonRarity(articuno, legendary).
-
-% Bobot EXP untuk Level UP
-rarityExpNeeded(common, 20).
-rarityExpNeeded(rare, 30).
-rarityExpNeeded(epic, 40).
-rarityExpNeeded(legendary, 50).
-
-% Bobot EXP yang Didapatkan dari Battle
-rarityExpGiven(common, 10).
-rarityExpGiven(rare, 20).
-rarityExpGiven(epic, 30).
-rarityExpGiven(legendary, 40).
 
 % === FAKTA DINAMIS ===
-:-dynamic(pokemonCurrentHP/2).
-:-dynamic(pokemonCurrentLevel/3).
-:-dynamic(pokemonCurrentStats/4).
+:- include('dynamic-facts').
 
 % === Rules ===
 catch :-

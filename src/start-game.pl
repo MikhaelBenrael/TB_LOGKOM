@@ -1,11 +1,11 @@
-:- consult('map.pl').
+:- include('map.pl').
+% === FAKTA STATIS === 
+:- include('static-facts').
 
-:- dynamic([
-    playerParty/2,
-    partyList/1,
-    playerInventory/2,
-    currentPokemonOut/1
-]).
+
+% === FAKTA DINAMIS ===
+:- include('dynamic-facts').
+
 startGame :-
     /*Selamat datang*/
     write('Selamat Datang di game Pokemon buatan KalahCepat!'), nl,
