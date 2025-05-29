@@ -82,7 +82,7 @@ initiateInventory(N) :-
     combine('i', NString, InventoryId),
     assertz(playerInventory(InventoryId, empty)), !.
 
-fillRest([]) :- , !.
+fillRest([]) :- !.
 fillRest([F|L]) :-
     assertz(playerInventory(F, empty)),
     fillRest(L), !.
