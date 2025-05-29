@@ -1,11 +1,14 @@
-:- consult('map.pl').
+:- include('map.pl').
+% === FAKTA STATIS === 
+:- include('static-facts').
 
-:- dynamic([
-    playerParty/2,
-    partyList/1,
-    playerInventory/2,
-    currentPokemonOut/1
-]).
+
+% === FAKTA DINAMIS ===
+:- include('dynamic-facts').
+
+% === GENERAL TOOLS ===
+:- include('general-tools').
+
 startGame :-
     /*Selamat datang*/
     write('Selamat Datang di game Pokemon buatan KalahCepat!'), nl,
@@ -28,16 +31,16 @@ startGame :-
     read(Choice2),
     validateStarterChoice(Choice2, Starter2), !,
 
-
     /*masukin starter ke party*/
-    asserta(playerParty(p1, Starter1)),
-    asserta(playerParty(p2, Starter2)),
-    asserta(partyList([p1, p2])),
+    generatePokemon(Starter1, 1, p1),
+    generatePokemon(Starter2, 1, p2),
+    assertz(playerParty(player, p1)),
+    assertz(playerParty(player, p2)),
 
-    /* Inisialisasi inventory dengan 20 pokeball dan 20 slot kosong untuk pokemon */
-    makeList(20, pokeball, Pokeballs),
-    makeList(20, empty, PokemonSlots),
-    asserta(playerInventory(Pokeballs, PokemonSlots)),
+    /* Inisialisasi inventory dengan 20 pokeball*/
+    maxInventorySlots(maxSlots),
+    initiateInventory(maxSlots),
+    insertToInventory(pokeball, 20),
     
     asserta(currentPokemonOut(p1)),
     asserta(currentTurn(20)),

@@ -1,24 +1,9 @@
-:- dynamic([
-    playerCoord/2,
-    currentTurn/1,
-    mapCell/3
-]).
+% === FAKTA STATIS === 
+:- include('static-facts').
 
-/* biar ga error dulu ya*/
 
-/* Simbol peta */
-cell_symbol(empty, '.').
-cell_symbol(grass, '#').
-cell_symbol(player, 'P').
-cell_symbol(common, 'C').
-cell_symbol(hidden, ' ').
-
-/* Jumlah objek peta */
-grassCount(32).
-commonCount(10).
-rareCount(5).
-epicCount(3).
-legendaryCount(1).
+% === FAKTA DINAMIS ===
+:- include('dynamic-facts').
 
 /* Setup map awal: inisialisasi semuanya acak*/
 setupMap :-
