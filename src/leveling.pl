@@ -17,7 +17,7 @@ nextEvolution(Pokemon, Expneeded):-
     ;Expneeded >= Exp -> Expneeded is 1).
 
 evolution(Pokemon) :-
-    nextEvolution(Pokemon, Expeneded),
+    nextEvolution(Pokemon, Expneeded),
     Expneeded =:= 1,
     pokemonEvolution(Pokemon, NextPokemon),
     Pokemon is NextPokemon.
@@ -27,7 +27,7 @@ nextLevelUp(Pokemon, ExpTreshold, Ready):-
     rarityExpNeeded(Rarity, ExpNeed),
     pokemonCurrentLevel(Pokemon, Level, Exp),
     ExpTreshold is ExpNeed * Level,
-    (ExpTreshold <= Exp -> Ready is 1
+    (ExpTreshold =< Exp -> Ready is 1
     ;                      Ready is 0).
 
 levelUp(Pokemon):-
