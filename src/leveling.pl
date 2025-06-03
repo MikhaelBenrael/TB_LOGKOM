@@ -5,15 +5,27 @@
 % === FAKTA DINAMIS ===
 :- include('dynamic-facts').
 
+
 % === GENERAL TOOLS ===
-:-include('general-tools')
+:-include('general-tools').
+
 
 % === Rules ===
-catchRate :-true.
+/*Representasi catchPokemon adalah species*/
+catchRate(catchPokemon, Rate) :-
+    pokemonRarity(catchPokemon, Rarity),
+    rarityCatchRate(Rarity, X),
+    random(0, 35, Rd),
+    Rate is X + Rd.
 
-catch :-true.
+catch(catchPokemon, Amount) :-
+    catchRate(catchPokemon, Rate),
+    (Rate > 50 -> insertToInventory(Pokemon, Amount)
+    ;             write('Battle!!!')).
 
-run :-true.
+
+run :-
+    write('KABURRR!!!!').
 
 /*Representasi Pokemon adalah id*/
 nextLevelUp(Pokemon, Expneeded):- 
@@ -32,13 +44,12 @@ levelUp(Pokemon):-
     _newAtk is Atk + 1, 
     _newDef is Def + 1,
     retractall(pokemonCurrentStats(Pokemon, _, _, _)),
-    assertz(Pokemon, _newMaxHP, _newAtk, _newDef).
+    assertz(Pokemon, _newMaxHP, _newAtk, _newDef),
     retractall(pokemonCurrentLevel(Pokemon, Level, Exp)),
     _newLevel is Level + 1,
     asserta(pokemonCurrentLevel(Pokemon, _newLevel, Exp)),
     write('LEVEL UP !!!'),
-    format('~w(~w) telah naik level ke level ~d ~n', [_spesiesPokemon, Pokemon, _newLevel]).
-    
+    format('~w(~w) telah naik level ke level ~w ~n', [_spesiesPokemon, Pokemon, _newLevel]).
 
 evolution(Pokemon) :-
     pokemonCurrentLevel(Pokemon, Level, Exp),
@@ -52,12 +63,15 @@ evolution(Pokemon) :-
     write('EVOLUTION!!!'),
     format('~w(~w) telah berevolusi menjadi ~w~n', [_spesiesPokemon, Pokemon, _pokemonEvolutionSp]).
 
-playerInGrass(Player):-.
+playerInGrass(Player):-
+    write("Anda memasuki semak-semak.").
 
-initiateEncounter(Action, PokemonEncounter):-
-    write("Kamu telah menemukan "), write(_spesiesPokemonEncounter), write(" dengan rarity "), pokemonRarity(_spesiesPokemonEncounter, Rarity), write(Rarity), nl.
+initiateEncounter :-
+    write("Kamu telah menemukan "), write(_spesiesPokemonEncounter), write(" dengan rarity "), pokemonRarity(_spesiesPokemonEncounter, Rarity), write(Rarity), nl,
     write("Pilih opsi : "), nl,
     write("1. Bertarung"), nl,
     write("2. Tangkap"), nl,
-    write("3. Kabur").
+    write("3. Kabur"), nl,
+    read(Action),
+    write(Action).
     
