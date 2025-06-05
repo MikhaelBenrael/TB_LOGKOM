@@ -8,8 +8,8 @@
 % === IMPLEMENTASI RULES ===
 
 skillEffect(ember, Target, _) :-
-    \+ (pokemonCurrentStatus(Target, burn, _)),
-    asserta(pokemonCurrentStatus(Target, burn, 2)), !.
+    \+ (pokemonCurrentStatus(Target, burned, _)),
+    asserta(pokemonCurrentStatus(Target, burned, 2)), !.
 
 skillEffect(fireSpin, Target, _) :-
     \+ (pokemonCurrentStatus(Target, fireTrapped, _)),
@@ -30,10 +30,12 @@ skillEffect(thunderShock, Target, _) :-
 skillEffect(rest, _, User) :-
     pokemonCurrentStats(User, MaxHP, _, _),
     pokemonCurrentHP(User, HP),
-    RecoveredHP is HP + (0.4*MaxHP),
+    RecoveredHP is HP + (4 * MaxHP // 10),
+    ((RecoveredHP > MaxHP, NewHP is MaxHP);
+    NewHP is RecoveredHP),
     retract(pokemonCurrentHP(User, _)),
-    asserta(pokemonCurrentHP(User, RecoveredHP)), 
-    asserta(pokemonCurrentStatus(User, sleep, 1)), !.
+    asserta(pokemonCurrentHP(User, NewHP)), 
+    asserta(pokemonCurrentStatus(User, asleep, 1)), !.
 
 skillEffect(_,_,_).
 
@@ -41,32 +43,40 @@ skillEffect(_,_,_).
 statusEffect(_, Effected) :-
     pokemonAbility(Effected, magicGuard), !.
 
-statusEffect(burn, Effected) :-
+statusEffect(burned, Effected) :-
     pokemonCurrentHP(Effected, HP),
-    pokemonCurrentStatus(Effected, burn, Timer),
-    DamagedHP is HP - 2,
+    pokemonCurrentStatus(Effected, burned, Timer),
+    getName(Effected, Name),
+    format('~w tersakiti oleh luka bakar!', [Name]), nl,
+    DamagedHP is HP - 3,
     TimerNow is Timer - 1,
     retract(pokemonCurrentHP(Effected, _)),
-    retract(pokemonCurrentStatus(Effected, burn, _)),
+    retract(pokemonCurrentStatus(Effected, burned, _)),
     asserta(pokemonCurrentHP(Effected, DamagedHP)),
-    asserta(pokemonCurrentStatus(Effected, burn, TimerNow)), !.
+    asserta(pokemonCurrentStatus(Effected, burned, TimerNow)), !.
 
-statusEffect(sleep, Effected) :-
-    pokemonCurrentStatus(Effected, sleep, Timer),
-    asserta(pokemonCurrentStatus(Effected, skipTurn, 0)),
+statusEffect(asleep, Effected) :-
+    pokemonCurrentStatus(Effected, asleep, Timer),
+    getName(Effected, Name),
+    format('~w masih tertidur.', [Name]), nl,
+    asserta(pokemonCurrentActionStatus(Effected, skipTurn)),
     TimerNow is Timer - 1,
-    retract(pokemonCurrentStatus(Effected, sleep, _)),
-    asserta(pokemonCurrentStatus(Effected, sleep, TimerNow)), !.
+    retract(pokemonCurrentStatus(Effected, asleep, _)),
+    asserta(pokemonCurrentStatus(Effected, asleep, TimerNow)), !.
 
 statusEffect(paralyzed, Effected) :-
     pokemonCurrentStatus(Effected, paralyzed, _),
-    random(1,10,X),
-    X =< 2,
-    asserta(pokemonCurrentStatus(Effected, skipTurn, 0)), !.
+    random(0,10,X),
+    X < 2,
+    getName(Effected, Name),
+    format('~w terkena paralysis! Ia tidak bisa bergerak!', [Name]), nl,
+    asserta(pokemonCurrentActionStatus(Effected, skipTurn)), !.
 
 statusEffect(fireTrapped, Effected) :-
     pokemonCurrentHP(Effected, HP),
     pokemonCurrentStatus(Effected, fireTrapped, Timer),
+    getName(Effected, Name),
+    format('~w tersakiti oleh pusaran api!', [Name]), nl,
     DamagedHP is HP - 5,
     TimerNow is Timer - 1,
     retract(pokemonCurrentHP(Effected, _)),
@@ -74,30 +84,27 @@ statusEffect(fireTrapped, Effected) :-
     asserta(pokemonCurrentHP(Effected, DamagedHP)),
     asserta(pokemonCurrentStatus(Effected, fireTrapped, TimerNow)), !.
 
-realStatusCheck(Pokemon) :-
-    (statusEffect(burn, Pokemon,_); true),
-    (statusEffect(paralyzed, Pokemon,_); true),
-    (statusEffect(fireTrapped, Pokemon, _); true),
-    (statusEffect(sleep, Pokemon, _); true), !.
+startStatusCheck(Pokemon) :-
+    (statusEffect(paralyzed, Pokemon); true),
+    (statusEffect(asleep, Pokemon); true), !.
+
+endStatusCheck(Pokemon) :-
+    (statusEffect(burned, Pokemon); true),
+    (statusEffect(fireTrapped, Pokemon); true), !.
 
 statusClear :-
-    retractall(pokemonCurrentStatus(_,_,0)), !.
+    (retractall(pokemonCurrentStatus(_,_,0)); true), !.
 
-skillAttack(User, Target, Skill) :-
-    pokemonCurrentHP(Target, TargetHP),
-    damage(User, Target, Skill, DamageAmount),
-    NewTargetHP is TargetHP - DamageAmount,
-    retract(pokemonCurrentHP(Target, _)),
-    asserta(pokemonCurrentHP(Target, NewTargetHP)),
-    skillEffect(Skill, Target, User), !.
+actionStatusClear :-
+    (retractall(pokemonCurrentActionStatus(_,_)); true), !.
 
-battle :-
-    asserta(playerInBattle(player)), !.
+cooldownTickDown([], _) :- !.
+cooldownTickDown([F|L], Pokemon) :-
+    pokemonCurrentSkillCooldown(Pokemon, F, CD),
+    CDNew is CD - 1,
+    retract(pokemonCurrentSkillCooldown(Pokemon, F, _)),
+    asserta(pokemonCurrentSkillCooldown(Pokemon, F, CDNew)),
+    cooldownTickDown(L, Pokemon), !.
 
-exitbattle :-
-    retract(playerInBattle(player)),
-    retractall(currentPokemonOut(_)),
-    retractall(currentOpponent(_)),
-    retractall(pokemonCurrentStatus(_,_,_)),
-    retractall(pokemonBattlingStats(_,_,_)),
-    retractall(pokemonCurrentHP(_,_,_)), !.
+cooldownClear :-
+    (retractall(pokemonCurrentSkillCooldown(_,_,0)); true), !.
