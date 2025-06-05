@@ -16,4 +16,5 @@
 :- dynamic(playerCoord/2).
 :- dynamic(currentTurn/1).
 :- dynamic(mapCell/3).
+:- dynamic(bossActionPatternMemory/1).
 

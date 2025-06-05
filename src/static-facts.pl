@@ -32,6 +32,7 @@ pokemonBaseStats(pikachu, 30, 16, 10).
 pokemonBaseStats(geodude, 30, 20, 25).
 pokemonBaseStats(snorlax, 70, 30, 20).
 pokemonBaseStats(articuno, 60, 28, 35).
+pokemonBaseStats(mewtwo, 212, 281, 231).
 
 % Evolusi Pokemon
 pokemonEvolution(charmander, chameleon).
@@ -67,6 +68,9 @@ pokemonSkills(snorlax, tackle, 0).
 pokemonSkills(snorlax, rest, 5).
 pokemonSkills(articuno, gust, 0).
 pokemonSkills(articuno, iceShard, 5).
+pokemonSkills(mewtwo, psychicBlast, 0).
+pokemonSkills(mewtwo, mindShock, 5).
+
 
 % Daftar Skill
 isSkill(tackle).
@@ -113,6 +117,9 @@ skillStrength(quickAttack, 30).
 skillStrength(rockThrow, 50).
 skillStrength(rest, 0).
 skillStrength(iceShard, 40).
+skillStrength(psychicBlast, 25).
+skillStrength(mindShock, 20).
+skillStrength(_, 0).
 
 % Bobot EXP untuk Level UP
 rarityExpNeeded(common, 20).
@@ -172,3 +179,19 @@ legendaryCount(1).
 
 maxPartySlots(4).
 maxInventorySlots(40).
+
+skillCooldown(quickAttack, 1).
+skillCooldown(iceShard, 1).
+skillCooldown(psychicBlast, 1).
+skillCooldown(scratch, 2).
+skillCooldown(tackle, 2).
+skillCooldown(waterGun, 2).
+skillCooldown(ember, 3).
+skillCooldown(bubble, 3).
+skillCooldown(rockThrow, 3).
+skillCooldown(thunderShock, 4).
+skillCooldown(mindShock, 4).
+skillCooldown(fireSpin, 4).
+skillCooldown(rest, 4).
+
+pokemonAbility(mewtwo, magicGuard).
