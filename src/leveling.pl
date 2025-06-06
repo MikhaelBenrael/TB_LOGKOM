@@ -32,26 +32,26 @@ nextLevelUp(Pokemon, ExpNeeded):-
     rarityExpNeeded(Rarity, Base),
     ExpNeeded is Base * Level.
 
-levelUp(Pokemon):-
+levelUp(Pokemon) :-
     pokemonCurrentLevel(Pokemon, Level, Exp),
     currentPokemonLoaded(Pokemon, Species),
     nextLevelUp(Pokemon, ExpNeeded),
-    Exp >= ExpNeeded,
-    
-    pokemonCurrentStats(Pokemon, MaxHP, Atk, Def),
-    NewHP is MaxHP + 2,
-    NewAtk is Atk + 1,
-    NewDef is Def + 1,
-
-    retractall(pokemonCurrentStats(Pokemon, _, _, _)),
-    assertz(pokemonCurrentStats(Pokemon, NewHP, NewAtk, NewDef)),
-
-    NewLevel is Level + 1,
-    retractall(pokemonCurrentLevel(Pokemon, _, _)),
-    assertz(pokemonCurrentLevel(Pokemon, NewLevel, Exp)),
-
-    write('LEVEL UP !!!'), nl,
-    format('~w (~w) telah naik level ke level ~w~n', [Species, Pokemon, NewLevel]),
+    (
+        Exp >= ExpNeeded ->
+            pokemonCurrentStats(Pokemon, MaxHP, Atk, Def),
+            NewHP is MaxHP + 2,
+            NewAtk is Atk + 1,
+            NewDef is Def + 1,
+            retractall(pokemonCurrentStats(Pokemon, _, _, _)),
+            assertz(pokemonCurrentStats(Pokemon, NewHP, NewAtk, NewDef)),
+            NewLevel is Level + 1,
+            retractall(pokemonCurrentLevel(Pokemon, _, _)),
+            assertz(pokemonCurrentLevel(Pokemon, NewLevel, Exp)),
+            write('LEVEL UP !!!'), nl,
+            format('~w (~w) telah naik level ke level ~w~n', [Species, Pokemon, NewLevel])
+        ;
+            format('~w belum cukup EXP untuk naik level (butuh ~w EXP total).~n', [Species, ExpNeeded])
+    ),
     !.
 
 evolution(Pokemon) :-
