@@ -196,3 +196,12 @@ skillCooldown(fireSpin, 4).
 skillCooldown(rest, 4).
 
 pokemonAbility(mewtwo, magicGuard).
+
+% === ITEM DROP ===
+item(potion).
+item(ether).
+item(revive).
+
+itemDropRate(potion, 50).
+itemDropRate(ether, 30).
+itemDropRate(revive, 20).
