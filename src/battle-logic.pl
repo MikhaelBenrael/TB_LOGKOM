@@ -107,13 +107,19 @@ skill(SkillSlot) :-
     currentPokemonOut(Pokemon),
     getName(Pokemon, Name),
     pokemonCurrentSkills(Pokemon, Skill1, Skill2),
-    ((SkillSlot =:= 1, SkillChosen = Skill1);
-    (SkillSlot =:= 2, ((Skill2 \= none, SkillChosen = Skill2);
-    (format('~w belum memiliki skill di slot tersebut!', [Name]), !, fail)));
-    (write('Pilihlah skill slot yang valid!'), !, fail)),
-    ((pokemonCurrentSkillCooldown(Pokemon, SkillChosen, CD), 
-    format('Skill ~w sedang cooldown selama ~w turn lagi.', [SkillChosen, CD]));
-    battleTurn(SkillChosen)), !.
+    (
+        (SkillSlot =:= 1 -> SkillChosen = Skill1;
+         SkillSlot =:= 2 -> 
+            (Skill2 \= none -> SkillChosen = Skill2;
+             format('~w belum memiliki skill di slot tersebut!~n', [Name]), !, fail);
+         format('Pilihan slot skill tidak valid.~n'), !, fail),
+        (pokemonCurrentSkillCooldown(Pokemon, SkillChosen, CD) ->
+            format('Skill ~w sedang cooldown selama ~w turn lagi. Silakan pilih aksi lain.~n', [SkillChosen, CD]),
+            !, fail
+        ;
+            battleTurn(SkillChosen)
+        )
+    ), !.
 
 autoSwitchOut :-
     currentPokemonOut(Pokemon1),
