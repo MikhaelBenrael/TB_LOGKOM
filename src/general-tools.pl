@@ -150,27 +150,21 @@ removeLastElement([F|L], [F|NewL]) :-
     
 
 insertToInventory(_, 0) :- !.
-insertToInventory(Item, 1) :-
-    inventoryList(FullIdList, FullItemList),
-    splitList(FullItemList, Item, _, ListB),
-    ListB == [],
-    splitList(FullItemList, empty, FirstHalf, [_|SecondHalf]),
-    append([Item], SecondHalf, NewSecondHalf),
-    append(FirstHalf, NewSecondHalf, NewItemList),
-    retractall(playerInventory(_,_)),
-    fillRest(FullIdList, NewItemList),
-    !.
 insertToInventory(Item, Amount) :-
-    Next is Amount - 1,
-    insertToInventory(Item, Next),
-    inventoryList(FullIdList, FullItemList),
-    splitList(FullItemList, Item, FirstHalf, SecondHalf),
-    append([Item], SecondHalf, SecondHalf1),
-    removeLastElement(SecondHalf1, NewSecondHalf),
-    append(FirstHalf, NewSecondHalf, NewItemList),
-    retractall(playerInventory(_,_)),
-    fillRest(FullIdList, NewItemList),
-    !.
+    findall(ID, playerInventory(ID, empty), EmptySlots),
+    length(EmptySlots, EmptyCount),
+    (EmptyCount >= Amount ->
+        insertItemsToSlots(Item, Amount, EmptySlots)
+    ;
+        format('Inventory penuh! Tidak dapat menambahkan ~w.~n', [Item]), fail
+    ).
+insertItemsToSlots(_, 0, _) :- !.
+insertItemsToSlots(Item, N, [SlotID | RestSlots]) :-
+    retract(playerInventory(SlotID, empty)),
+    asserta(playerInventory(SlotID, Item)),
+    N1 is N - 1,
+    insertItemsToSlots(Item, N1, RestSlots).
+
 
 removeFromInventory(_, 0) :- !.
 removeFromInventory(Item, Amount) :-
