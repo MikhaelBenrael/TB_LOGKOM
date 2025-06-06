@@ -20,30 +20,35 @@ battleTurnEnd :-
     endStatusCheck(Pokemon2),
     !.
 damage(_, _, _, 10).
-battleAction(User, Target, attack) :- % attack
-    getName(User, UserName),
-    getName(Target, TargetName),
-    format('~w menyerang ~w!', [UserName, TargetName]), nl,
-    !.
-
-battleAction(User, _, defend) :- % defend
-    getName(User, UserName),
-    format('~w dalam posisi bertahan!', [UserName]), nl,
-    !.
-
-
 battleAction(User, Target, Skill) :- % Skill
     getName(User, UserName),
-    format('~w menggunakan skill ~w!', [UserName, Skill]), nl,
+    
+    % === CEK COOLDOWN ===
+    (pokemonCurrentSkillCooldown(User, Skill, CD) ->
+        format('Skill ~w sedang cooldown selama ~w turn lagi.~n', [Skill, CD]),
+        !, fail
+    ; true),
+
+    format('~w menggunakan skill ~w!~n', [UserName, Skill]),
+
     pokemonCurrentHP(Target, TargetHP),
     damage(User, Target, Skill, DamageAmount),
     NewTargetHP is TargetHP - DamageAmount,
     retract(pokemonCurrentHP(Target, _)),
     asserta(pokemonCurrentHP(Target, NewTargetHP)),
-    skillCooldown(Skill, CD),
-    ((CD > 0, asserta(pokemonCurrentSkillCooldown(User, Skill, CD))); true),
+
+    skillCooldown(Skill, CDVal),
+    (CDVal > 0 -> asserta(pokemonCurrentSkillCooldown(User, Skill, CDVal)) ; true),
+
     skillEffect(Skill, Target, User),
     !.
+
+
+battleAction(User, _, defend) :- % defend
+    getName(User, UserName),
+    format('~w dalam posisi bertahan!', [UserName]), nl,
+    !.
+    
 
 battleTurn(PlayerDecision) :-
     currentPokemonOut(PlayerPokemon),
