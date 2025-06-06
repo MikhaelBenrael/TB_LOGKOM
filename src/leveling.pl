@@ -57,19 +57,21 @@ levelUp(Pokemon) :-
 evolution(Pokemon) :-
     pokemonCurrentLevel(Pokemon, Level, _),
     currentPokemonLoaded(Pokemon, OldSpecies),
-    pokemonEvolution(OldSpecies, NewSpecies),
-    Level >= 15,
-
-    % Ubah species yang sedang dimiliki
-    retractall(currentPokemonLoaded(Pokemon, OldSpecies)),
-    assertz(currentPokemonLoaded(Pokemon, NewSpecies)),
-
-    % Ubah data party player
-    retractall(playerParty(Pokemon, OldSpecies)),
-    assertz(playerParty(Pokemon, NewSpecies)),
-
-    write('EVOLUTION!!!'), nl,
-    format('~w (~w) telah berevolusi menjadi ~w~n', [OldSpecies, Pokemon, NewSpecies]),
+    (
+        pokemonEvolution(OldSpecies, NewSpecies) ->
+            (Level >= 15 ->
+                retractall(currentPokemonLoaded(Pokemon, OldSpecies)),
+                assertz(currentPokemonLoaded(Pokemon, NewSpecies)),
+                retractall(playerParty(Pokemon, OldSpecies)),
+                assertz(playerParty(Pokemon, NewSpecies)),
+                write('EVOLUTION!!!'), nl,
+                format('~w (~w) telah berevolusi menjadi ~w~n', [OldSpecies, Pokemon, NewSpecies])
+            ;
+                format('Level belum cukup untuk evolusi (~w/15).~n', [Level])
+            )
+        ;
+            format('~w tidak memiliki evolusi lebih lanjut.~n', [OldSpecies])
+    ),
     !.
 
 % === EXP GAIN SYSTEM ===
