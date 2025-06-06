@@ -1,17 +1,15 @@
-% === FAKTA STATIS === 
+% === FAKTA STATIS ===
 :- include('static-facts').
-
 
 % === FAKTA DINAMIS ===
 :- include('dynamic-facts').
 
-
 % === GENERAL TOOLS ===
-:-include('general-tools').
+:- include('general-tools').
 
+% === RULES ===
 
-% === Rules ===
-/*Representasi catchPokemon adalah species*/
+/* Representasi catchPokemon adalah species */
 catchRate(catchPokemon, Rate) :-
     pokemonRarity(catchPokemon, Rarity),
     rarityCatchRate(Rarity, X),
@@ -20,58 +18,78 @@ catchRate(catchPokemon, Rate) :-
 
 catch(catchPokemon, Amount) :-
     catchRate(catchPokemon, Rate),
-    (Rate > 50 -> insertToInventory(Pokemon, Amount)
-    ;             write('Battle!!!')).
-
+    (Rate > 50 -> insertToInventory(catchPokemon, Amount)
+    ; write('Battle!!!')).
 
 run :-
     write('KABURRR!!!!').
 
-/*Representasi Pokemon adalah id*/
-nextLevelUp(Pokemon, Expneeded):- 
-    pokemonCurrentLevel(Pokemon, Level, Exp),
-    currentPokemonLoaded(Pokemon, _spesiesPokemon),
-    pokemonRarity(_spesiesPokemon, Rarity),
-    rarityExpNeeded(Rarity, X),
-    Expneeded is X * Level.
+/* Representasi Pokemon adalah id */
+nextLevelUp(Pokemon, ExpNeeded):-
+    pokemonCurrentLevel(Pokemon, Level, _),
+    currentPokemonLoaded(Pokemon, Species),
+    pokemonRarity(Species, Rarity),
+    rarityExpNeeded(Rarity, Base),
+    ExpNeeded is Base * Level.
 
 levelUp(Pokemon):-
     pokemonCurrentLevel(Pokemon, Level, Exp),
-    currentPokemonLoaded(Pokemon, _spesiesPokemon),
-    nextLevelUp(Pokemon, Expneeded), 
-    Exp >= Expneeded,
-    _newMaxHP is MaxHP + 2,
-    _newAtk is Atk + 1, 
-    _newDef is Def + 1,
+    currentPokemonLoaded(Pokemon, Species),
+    nextLevelUp(Pokemon, ExpNeeded),
+    Exp >= ExpNeeded,
+    
+    pokemonCurrentStats(Pokemon, MaxHP, Atk, Def),
+    NewHP is MaxHP + 2,
+    NewAtk is Atk + 1,
+    NewDef is Def + 1,
+
     retractall(pokemonCurrentStats(Pokemon, _, _, _)),
-    assertz(Pokemon, _newMaxHP, _newAtk, _newDef),
-    retractall(pokemonCurrentLevel(Pokemon, Level, Exp)),
-    _newLevel is Level + 1,
-    asserta(pokemonCurrentLevel(Pokemon, _newLevel, Exp)),
-    write('LEVEL UP !!!'),
-    format('~w(~w) telah naik level ke level ~w ~n', [_spesiesPokemon, Pokemon, _newLevel]).
+    assertz(pokemonCurrentStats(Pokemon, NewHP, NewAtk, NewDef)),
+
+    NewLevel is Level + 1,
+    retractall(pokemonCurrentLevel(Pokemon, _, _)),
+    assertz(pokemonCurrentLevel(Pokemon, NewLevel, Exp)),
+
+    write('LEVEL UP !!!'), nl,
+    format('~w (~w) telah naik level ke level ~w~n', [Species, Pokemon, NewLevel]),
+    !.
 
 evolution(Pokemon) :-
-    pokemonCurrentLevel(Pokemon, Level, Exp),
-    currentPokemonLoaded(Pokemon, _spesiesPokemon),
-    pokemonEvolution(_spesiesPokemon, _pokemonEvolutionSp),
-    Level == 15,
-    retractall(currentPokemonLoaded(Pokemon, _spesiesPokemon)), 
-    appendz(currentPokemonLoaded(Pokemon, _pokemonEvolutionSp)),
-    retractall(playerParty(Pokemon, _spesiesPokemon)),
-    appendz(playerParty(Pokemon, _pokemonEvolutionSp)),
-    write('EVOLUTION!!!'),
-    format('~w(~w) telah berevolusi menjadi ~w~n', [_spesiesPokemon, Pokemon, _pokemonEvolutionSp]).
+    pokemonCurrentLevel(Pokemon, Level, _),
+    currentPokemonLoaded(Pokemon, OldSpecies),
+    pokemonEvolution(OldSpecies, NewSpecies),
+    Level >= 15,
 
-playerInGrass(Player):-
-    write("Anda memasuki semak-semak.").
+    % Ubah species yang sedang dimiliki
+    retractall(currentPokemonLoaded(Pokemon, OldSpecies)),
+    assertz(currentPokemonLoaded(Pokemon, NewSpecies)),
 
-initiateEncounter :-
-    write("Kamu telah menemukan "), write(_spesiesPokemonEncounter), write(" dengan rarity "), pokemonRarity(_spesiesPokemonEncounter, Rarity), write(Rarity), nl,
-    write("Pilih opsi : "), nl,
-    write("1. Bertarung"), nl,
-    write("2. Tangkap"), nl,
-    write("3. Kabur"), nl,
-    read(Action),
-    write(Action).
-    
+    % Ubah data party player
+    retractall(playerParty(Pokemon, OldSpecies)),
+    assertz(playerParty(Pokemon, NewSpecies)),
+
+    write('EVOLUTION!!!'), nl,
+    format('~w (~w) telah berevolusi menjadi ~w~n', [OldSpecies, Pokemon, NewSpecies]),
+    !.
+
+% === EXP GAIN SYSTEM ===
+addExpAfterBattle(Pokemon) :-
+    currentOpponent(OpponentID),
+    currentPokemonLoaded(OpponentID, OppSpecies),
+    opponentLevel(OppLevel),
+    pokemonRarity(OppSpecies, Rarity),
+    rarityExpGiven(Rarity, BaseExp),
+    ExpGain is BaseExp + OppLevel * 2,
+
+    pokemonCurrentLevel(Pokemon, Level, ExpOld),
+    ExpNew is ExpOld + ExpGain,
+
+    retract(pokemonCurrentLevel(Pokemon, Level, ExpOld)),
+    assertz(pokemonCurrentLevel(Pokemon, Level, ExpNew)),
+
+    getName(Pokemon, Name),
+    format('~w mendapatkan ~w EXP!~n', [Name, ExpGain]),
+
+    levelUp(Pokemon),
+    evolution(Pokemon),
+    !.
