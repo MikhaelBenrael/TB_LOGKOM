@@ -106,7 +106,6 @@ skillType(mindShock, psychic).
 
 % Daftar Nilai Kekuatan Skill
 skillStrength(tackle, 35).
-skillStrength(tackle, 35).
 skillStrength(ember, 40).
 skillStrength(waterGun, 40).
 skillStrength(gust, 30).
