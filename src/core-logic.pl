@@ -8,9 +8,39 @@
 % === IMPLEMENTASI RULES ===
 
 showBag :-
-    write('Isi tas kamu:'), nl,
-    findall(Item, playerInventory(_, Item), Items),
-    ( Items == [] -> write('- Kosong -'), nl ; list_inventory(Items) ), nl.
+    inventoryList(SlotList, ItemList),
+    write('==================== INVENTORY ===================='), nl,
+    write('Pokeballs:'), nl,
+    printPokeballs(SlotList, ItemList),
+    nl, write('Items:'), nl,
+    printItems(SlotList, ItemList),
+    nl, write('Pokemon:'), nl,
+    printPokemon(SlotList, ItemList),
+    write('=================================================='), nl.
+
+printPokeballs([], []).
+printPokeballs([S|Ss], [pokeball|Is]) :-
+    format('- Slot ~w: Pokeball (Kosong)~n', [S]),
+    printPokeballs(Ss, Is).
+printPokeballs([S|Ss], [PokeID|Is]) :-
+    currentPokemonLoaded(PokeID, _),
+    format('- Slot ~w: Pokeball (Terisi - ~w)~n', [S, PokeID]),
+    printPokeballs(Ss, Is).
+printPokeballs([_|Ss], [_|Is]) :- printPokeballs(Ss, Is).
+
+printItems([], []).
+printItems([S|Ss], [I|Is]) :-
+    item(I),
+    format('- Slot ~w: ~w~n', [S, I]),
+    printItems(Ss, Is).
+printItems([_|Ss], [_|Is]) :- printItems(Ss, Is).
+
+printPokemon([], []).
+printPokemon([S|Ss], [PokeID|Is]) :-
+    currentPokemonLoaded(PokeID, Species),
+    format('- Slot ~w: ~w (ID: ~w)~n', [S, Species, PokeID]),
+    printPokemon(Ss, Is).
+printPokemon([_|Ss], [_|Is]) :- printPokemon(Ss, Is).
 
 list_inventory([]).
 list_inventory([H|T]) :-
