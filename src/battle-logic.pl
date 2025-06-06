@@ -87,7 +87,8 @@ opponentLoseCheck :-
 battleWon :-
     currentPokemonOut(Opponent),
     getName(Opponent, OppName),
-    format('~w dikalahkan!', [OppName]),
+    format('~w dikalahkan!~n', [OppName]),
+    dropItem,
     exitbattle, !.
 
 battleLost :-
@@ -134,3 +135,19 @@ exitbattle :-
     (retractall(pokemonCurrentStatus(_,_,_)); true),
     retractall(pokemonBattlingStats(_,_,_)),
     !.
+
+% === ITEM DROP ===
+
+dropItem :-
+    findall(Item, item(Item), ItemList),
+    tryDropItems(ItemList).
+
+tryDropItems([]).
+tryDropItems([Item|Rest]) :-
+    itemDropRate(Item, Rate),
+    random(0, 100, Rand),
+    ( Rand < Rate ->
+        format('Kamu mendapatkan item: ~w!~n', [Item]),
+        insertToInventory(Item, 1)
+    ; true),
+    tryDropItems(Rest).
