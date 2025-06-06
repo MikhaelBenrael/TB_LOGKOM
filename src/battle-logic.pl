@@ -93,10 +93,14 @@ battleWon :-
     currentOpponent(Opponent),
     getName(Opponent, OppName),
     format('~w dikalahkan!~n', [OppName]),
-    currentPokemonOut(PlayerPokemon),
-    addExpAfterBattle(PlayerPokemon),
-    dropItem,
-    exitbattle, !.
+    ( OppName == 'Mewtwo' ->
+        write('SELAMAT! Kamu mengalahkan boss terakhir dan menyelamatkan dunia Pokemon!'), nl,
+        halt
+    ; currentPokemonOut(PlayerPokemon),
+      addExpAfterBattle(PlayerPokemon),
+      dropItem,
+      exitbattle
+    ), !.
 
 battleLost :-
     write('Player sudah kehabisan pokemon sehat di party!'), nl,
