@@ -163,6 +163,7 @@ typeEffectiveness(ice, rock, 0.5).
 typeEffectiveness(ice, water, 0.5).
 typeEffectiveness(normal, rock, 0.5).
 
+mapSize(8, 8).
 /* Simbol peta */
 cell_symbol(empty, '.').
 cell_symbol(grass, '#').
