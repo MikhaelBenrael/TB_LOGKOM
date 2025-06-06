@@ -4,20 +4,6 @@
 :- include('core-logic.pl').
 :- include('map.pl').
 
-% === FAKTA DINAMIS ===
-:- dynamic(player/1).
-:- dynamic(currentTurn/1).
-:- dynamic(playerCoord/2).
-:- dynamic(mapCell/3).
-:- dynamic(grassInfo/5).
-:- dynamic(commonstaticencounter/4).
-:- dynamic(currentOpponent/1).
-:- dynamic(opponentLevel/1).
-
-% === FAKTA STATIS ===
-mapSize(8, 8).
-item(pokeball).
-
 % === VALIDASI STARTER ===
 validateStarterChoice(1, charmander) :- !.
 validateStarterChoice(2, squirtle) :- !.
@@ -25,78 +11,73 @@ validateStarterChoice(3, pidgey) :- !.
 validateStarterChoice(_, _) :-
     write('Pilihan tidak valid. Masukkan angka 1 sampai 3.'), nl, fail.
 
-% === ENCOUNTER MENU ===
-encounterMenu(Species) :-
-    nl,
-    write('Apa yang ingin kamu lakukan?'), nl,
-    write('1. Attack'), nl,
-    write('2. Tangkap'), nl,
-    write('3. Kabur'), nl,
-    repeat,
-    write('Masukkan pilihan (1-3): '),
-    read(Choice),
-    handleEncounterChoice(Choice, Species), !.
-
-handleEncounterChoice(1, Species) :-
-    format('Kamu memilih untuk bertarung dengan ~w!~n', [Species]),
-    % Tambahkan sistem battle di sini nanti
-    true.
-
-handleEncounterChoice(2, Species) :-
-    format('Kamu mencoba menangkap ~w...~n', [Species]),
-    % Tambahkan sistem tangkap di sini nanti
-    true.
-
-handleEncounterChoice(3, _) :-
-    write('Kamu berhasil kabur!~n'),
-    retractall(currentOpponent(_)),
-    retractall(opponentLevel(_)).
-
-handleEncounterChoice(_, Species) :-
-    write('Pilihan tidak valid.'), nl,
-    encounterMenu(Species).
-
-% === START GAME ===
-% === START GAME ===
 startGame :-
+    retractall(player(_)),
+    retractall(playerParty(_, _)),
+    retractall(currentPokemonOut(_)),
+    retractall(currentTurn(_)),
+    retractall(playerCoord(_, _)),
+    retractall(playerInventory(_, _)),
+    retractall(currentOpponent(_)),
+    retractall(opponentLevel(_)),
+    retractall(mapCell(_, _, _)),
+    retractall(currentPokemonLoaded(_, _)),
+    retractall(pokemonCurrentLevel(_, _, _)),
+    retractall(pokemonCurrentStats(_, _, _, _)),
+    retractall(pokemonCurrentHP(_, _)),
+    retractall(pokemonCurrentSkills(_, _, _)),
+    retractall(grassInfo(_, _, _, _, _)),
+    retractall(commonstaticencounter(_, _, _, _)),
+    retractall(currentPokemonId(_)),
+
+    % Introduction
     write('Selamat Datang di game Pokemon buatan KalahCepat!'), nl,
     write('Masukkan nama pemainmu (gunakan titik di akhir): '), nl,
     read(Name),
     asserta(player(Name)),
 
+    % Starter selection
     write('Sebelum mulai, pilih dua starter Pokemon-mu.'), nl, nl,
     write('1. Charmander (Fire)'), nl,
     write('2. Squirtle (Water)'), nl,
     write('3. Pidgey (Flying)'), nl, nl,
 
+    % First starter selection with validation
     repeat,
     write('Choose your first starter (1-3): '),
     read(Choice1),
-    validateStarterChoice(Choice1, Starter1), !,
+    validateStarterChoice(Choice1, Starter1),
+    !, 
 
+    % Second starter selection with validation
     repeat,
     write('Choose your second starter (1-3): '),
     read(Choice2),
-    validateStarterChoice(Choice2, Starter2), !,
+    validateStarterChoice(Choice2, Starter2),
+    !, 
 
+    % Initialize game state
     generatePokemon(Starter1, 5, ID1),
     generatePokemon(Starter2, 5, ID2),
     assertz(playerParty(ID1, Starter1)),
     assertz(playerParty(ID2, Starter2)),
     assertz(currentPokemonOut(ID1)),
 
+    % Initialize inventory
     maxInventorySlots(Max),
     initiateInventory(Max),
     insertToInventory(pokeball, 20),
 
+    % Initialize game mechanics
     assertz(currentTurn(20)),
     setupMap,
 
+    % Success message
     nl, write('Game started successfully!'), nl,
-    format('Your starters: ~w (~w) and ~w (~w)~n', [Starter1, ID1, Starter2, ID2]),
+    format('Your starters: ~w (ID:~w) and ~w (ID:~w)~n', [Starter1, ID1, Starter2, ID2]),
     write('You have 20 moves to defeat the final boss!'), nl,
     write('Gunakan command seperti "move(Direction).", "showMap.", dan lainnya untuk bermain.'), nl.
-
+    
 % === MOVE RULE ===
 directionDelta(up, 0, -1).
 directionDelta(down, 0, 1).
