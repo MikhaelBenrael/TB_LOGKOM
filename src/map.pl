@@ -53,6 +53,8 @@ placePlayer :-
     assertz(mapCell(X, Y, player)),
     assertz(playerCoord(X, Y)).
 
+placePlayer :- placePlayer.
+
 % === RANDOMIZATION HELPERS ===
 randomLevel(Rarity, Level) :-
     (Rarity = legendary -> random(15, 17, Level) ; random(3, 11, Level)).
