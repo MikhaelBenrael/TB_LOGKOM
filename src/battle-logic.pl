@@ -48,7 +48,7 @@ battleAction(User, _, defend) :- % defend
     getName(User, UserName),
     format('~w dalam posisi bertahan!', [UserName]), nl,
     !.
-    
+
 
 battleTurn(PlayerDecision) :-
     currentPokemonOut(PlayerPokemon),
@@ -90,9 +90,11 @@ opponentLoseCheck :-
     battleWon, !.
 
 battleWon :-
-    currentPokemonOut(Opponent),
+    currentOpponent(Opponent),
     getName(Opponent, OppName),
     format('~w dikalahkan!~n', [OppName]),
+    currentPokemonOut(PlayerPokemon),
+    addExpAfterBattle(PlayerPokemon),
     dropItem,
     exitbattle, !.
 
