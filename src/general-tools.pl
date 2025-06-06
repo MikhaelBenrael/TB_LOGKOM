@@ -210,4 +210,44 @@ getName(Pokemon, NameString) :-
     Title = ''),
     combineString(Name1, Title, NameString), !.
 
+% === USE ITEM ===
+
+pokemonMaxHP(Pokemon, MaxHP) :-
+    currentPokemonLoaded(Pokemon, Species),
+    pokemonBaseStats(Species, MaxHP, _, _).
+useItem(Item, Target) :-
+    \+ playerInventory(_, Item), !,
+    format('Kamu tidak memiliki item ~w.~n', [Item]).
+useItem(potion, Target) :-
+    playerInventory(_, potion),
+    pokemonCurrentHP(Target, HP),
+    pokemonMaxHP(Target, MaxHP),
+    NewHP is min(MaxHP, HP + 20),
+    retract(pokemonCurrentHP(Target, _)),
+    asserta(pokemonCurrentHP(Target, NewHP)),
+    removeFromInventory(potion, 1),
+    format('~w dipulihkan sebesar 20 HP (Total HP: ~w).~n', [Target, NewHP]), !.
+useItem(ether, Target) :-
+    playerInventory(_, ether),
+    findall(Skill, pokemonCurrentSkillCooldown(Target, Skill, _), CDList),
+    forall(member(Skill, CDList), retract(pokemonCurrentSkillCooldown(Target, Skill, _))),
+    removeFromInventory(ether, 1),
+    format('Cooldown seluruh skill ~w direset.~n', [Target]), !.
+useItem(revive, Target) :-
+    playerInventory(_, revive),
+    pokemonCurrentHP(Target, HP),
+    HP =< 0,
+    pokemonMaxHP(Target, MaxHP),
+    NewHP is round(MaxHP * 0.3),
+    retract(pokemonCurrentHP(Target, _)),
+    asserta(pokemonCurrentHP(Target, NewHP)),
+    removeFromInventory(revive, 1),
+    format('~w dihidupkan kembali dengan ~w HP!~n', [Target, NewHP]), !.
+useItem(revive, Target) :-
+    pokemonCurrentHP(Target, HP),
+    HP > 0,
+    write('Pokemon ini belum pingsan, tidak perlu revive.'), nl, !.
+useItem(_, _) :-
+    write('Item tidak dikenali atau tidak dapat digunakan dengan cara ini.'), nl.
+
     
