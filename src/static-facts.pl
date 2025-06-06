@@ -35,14 +35,14 @@ pokemonBaseStats(articuno, 60, 28, 35).
 pokemonBaseStats(mewtwo, 212, 281, 231).
 
 % Evolusi Pokemon
-pokemonEvolution(charmander, chameleon).
+pokemonEvolution(charmander, charmeleon).
 pokemonEvolution(squirtle, wartortle).
 
 % Daftar Rarity Pokemon
 pokemonRarity(charmander, common).
 pokemonRarity(squirtle, common).
 pokemonRarity(pidgey, common).
-pokemonRarity(chameleon, common).
+pokemonRarity(charmeleon, common).
 pokemonRarity(wartortle, common).
 pokemonRarity(pikachu, rare).
 pokemonRarity(geodude, rare).
