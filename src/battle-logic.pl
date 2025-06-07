@@ -189,6 +189,12 @@ pokemonAliveInParty([F|L], N) :-
     ((pokemonCurrentHP(F, 0), N is Next);
     (N is Next + 1)), !.
 
+checkNotInBattle :-
+    playerInBattle(_),
+    write('Kamu sedang dalam pertempuran! Selesaikan dulu pertempuranmu.'), nl,
+    !, fail.
+checkNotInBattle.
+
 battle(Species, Level) :-
     format('Persiapkan dirimu!~n', []),
     format('Pertarungan yang epik baru saja dimulai!~n', []),
