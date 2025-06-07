@@ -16,6 +16,7 @@ C:.
 ├───doc
 │       Progress1_G02.pdf
 │       Progress2_G02.pdf
+|       Laporan_G02.pdf
 │
 └───src
         battle-ai.pl
@@ -25,6 +26,7 @@ C:.
         general-tools.pl
         leveling.pl
         map.pl
+        main.pl
         planing-file.pl
         skill-logic.pl
         start-game.pl
@@ -46,7 +48,7 @@ Setelah itu buka GNU Compiler kemudian jalankan perintah berikut.
 
 ```shell
 
-| ?- consult('direktori start-game.pl').
+| ?- consult('direktori main.pl').
 | ?- startGame.
 
 ```
