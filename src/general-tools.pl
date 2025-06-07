@@ -297,14 +297,16 @@ useItem(potion, TargetIdx) :-
     retract(pokemonCurrentHP(Target, _)),
     asserta(pokemonCurrentHP(Target, NewHP)),
     removeFromInventory(potion, 1),
-    format('~w dipulihkan sebesar 20 HP (Total HP: ~w).~n', [Target, NewHP]), !.
+    getName(Target, Name),
+    format('~w dipulihkan sebesar 20 HP (Total HP: ~w).~n', [Name, NewHP]), !.
 useItem(ether, TargetIdx) :-
     playerInventory(_, ether),
     getPokemonFromPartyIdx(TargetIdx, Target),
     findall(Skill, pokemonCurrentSkillCooldown(Target, Skill, _), CDList),
     forall(member(Skill, CDList), retract(pokemonCurrentSkillCooldown(Target, Skill, _))),
     removeFromInventory(ether, 1),
-    format('Cooldown seluruh skill ~w direset.~n', [Target]), !.
+    getName(Target, Name),
+    format('Cooldown seluruh skill ~w direset.~n', [Name]), !.
 useItem(revive, TargetIdx) :-
     playerInventory(_, revive),
     getPokemonFromPartyIdx(TargetIdx, Target),
@@ -315,7 +317,8 @@ useItem(revive, TargetIdx) :-
     retract(pokemonCurrentHP(Target, _)),
     asserta(pokemonCurrentHP(Target, NewHP)),
     removeFromInventory(revive, 1),
-    format('~w dihidupkan kembali dengan ~w HP!~n', [Target, NewHP]), !.
+    getName(Target, Name),
+    format('~w dihidupkan kembali dengan ~w HP!~n', [Name, NewHP]), !.
 useItem(revive, TargetIdx) :-
     getPokemonFromPartyIdx(TargetIdx, Target),
     pokemonCurrentHP(Target, HP),
