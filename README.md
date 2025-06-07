@@ -191,8 +191,6 @@ Contoh penggunaan:
 ```
 
 * ### showParty.
-
-* ### showParty.
 Command showParty digunakan untuk melihat 4 pokemon yang akan digunakan pemain untuk bertarung dengan pokemon liar selama permainan. Party ini dapat diganti dengan command setParty(P, I).
 
 Contoh penggunaan:
@@ -202,9 +200,6 @@ Contoh penggunaan:
 | ?- showParty.
 
 ```
-
-* ### useItem (Item, Target).
-
 
 ## Contributors
 
