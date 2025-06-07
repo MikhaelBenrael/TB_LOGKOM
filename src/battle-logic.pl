@@ -98,8 +98,9 @@ battleTurn(PlayerDecision) :-
     battleAction(OpponentPokemon, PlayerPokemon, OpponentDecision), nl); 
     true),
     battleTurnEnd,
+    displayHealthBar,
     (opponentLoseCheck; playerLoseCheck; true),
-    ((playerInBattle(_), displayHealthBar,displayBattleActions); true),
+    ((playerInBattle(_), displayBattleActions); true),
     !.
 
 
@@ -205,7 +206,6 @@ exitbattle :-
     retractall(currentOpponent(_)),
     (retractall(pokemonCurrentStatus(_,_,_)); true),
     retractall(pokemonBattlingStats(_,_,_)),
-    showMap,
     !.
 
 % === ITEM DROP ===

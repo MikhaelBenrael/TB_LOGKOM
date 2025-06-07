@@ -11,6 +11,7 @@ startGame :-
 
 startGame :-
     retractall(player(_)),
+    retractall(playerInBattle(_)),
     retractall(playerParty(_)),
     retractall(currentPokemonOut(_)),
     retractall(currentTurn(_)),
@@ -108,7 +109,6 @@ move(Direction) :-
     format('HP Pokemon dipulihkan sebanyak 20%% dari total max HP masing-masing.~n', []),
     % Handle encounter based on new position
     handleEncounter(NX, NY, Target),
-    (playerInBattle(_);showMap),
     !.
 
 move(_) :-
@@ -158,10 +158,22 @@ showEncounterOptions(Species, Rarity, Level) :-
     write('1. Bertarung'), nl,
     write('2. Tangkap'), nl,
     write('3. Kabur (noob)'), nl,
+    get_valid_choice(Choice),
+    handleEncounterChoice(Choice, Species, Rarity, Level), !.
+
+get_valid_choice(Choice) :-
     repeat,
     write('Masukkan pilihan (1-3): '),
     read(Choice),
-    handleEncounterChoice(Choice, Species, Rarity, Level), !.
+    validate_choice(Choice),
+    !.  % Cut to commit to this choice once valid
+
+validate_choice(1).
+validate_choice(2).
+validate_choice(3).
+validate_choice(_) :-
+    write('Pilihan tidak valid. Masukkan angka 1 sampai 3.'), nl,
+    fail.
 
 % === HANDLE ENCOUNTER CHOICE ===
 handleEncounterChoice(1, Species, _, Level) :-
