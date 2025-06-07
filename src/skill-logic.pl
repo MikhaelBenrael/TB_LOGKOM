@@ -1,18 +1,11 @@
-% === FAKTA STATIS === 
-:- include('static-facts').
-
-
-% === FAKTA DINAMIS ===
-:- include('dynamic-facts').
-
 % === IMPLEMENTASI RULES ===
 
 skillEffect(ember, Target, _) :-
-    \+ (pokemonCurrentStatus(Target, burned, _)),
+    \+ (pokemonCurrentStatus(Target, burned, _), pokemonAbility(Target, magicGuard)),
     asserta(pokemonCurrentStatus(Target, burned, 2)), !.
 
 skillEffect(fireSpin, Target, _) :-
-    \+ (pokemonCurrentStatus(Target, fireTrapped, _)),
+    \+ (pokemonCurrentStatus(Target, fireTrapped, _), pokemonAbility(Target, magicGuard)),
     asserta(pokemonCurrentStatus(Target, fireTrapped, 3)), !.
 
 skillEffect(bubble, Target, _) :-
@@ -24,7 +17,7 @@ skillEffect(bubble, Target, _) :-
     asserta(pokemonBattlingStats(Target, AtkNew, Def)), !.
 
 skillEffect(thunderShock, Target, _) :-
-    \+ (pokemonCurrentStatus(Target, paralyzed, _)),
+    \+ (pokemonCurrentStatus(Target, paralyzed, _), pokemonAbility(Target, magicGuard)),
     asserta(pokemonCurrentStatus(Target, paralyzed, 99999)), !.
 
 skillEffect(rest, _, User) :-
@@ -48,7 +41,7 @@ statusEffect(burned, Effected) :-
     pokemonCurrentStatus(Effected, burned, Timer),
     getName(Effected, Name),
     format('~w tersakiti oleh luka bakar!', [Name]), nl,
-    DamagedHP is HP - 3,
+    ((HP >= 3, DamagedHP is HP - 3); DamagedHP is 0),
     TimerNow is Timer - 1,
     retract(pokemonCurrentHP(Effected, _)),
     retract(pokemonCurrentStatus(Effected, burned, _)),
@@ -70,14 +63,15 @@ statusEffect(paralyzed, Effected) :-
     X < 2,
     getName(Effected, Name),
     format('~w terkena paralysis! Ia tidak bisa bergerak!', [Name]), nl,
-    asserta(pokemonCurrentActionStatus(Effected, skipTurn)), !.
+    asserta(pokemonCurrentActionStatus(Effected, skipTurn)),
+    retract(pokemonCurrentStatus(Effected, paralyzed, _)), !.
 
 statusEffect(fireTrapped, Effected) :-
     pokemonCurrentHP(Effected, HP),
     pokemonCurrentStatus(Effected, fireTrapped, Timer),
     getName(Effected, Name),
     format('~w tersakiti oleh pusaran api!', [Name]), nl,
-    DamagedHP is HP - 5,
+    ((HP >= 5, DamagedHP is HP - 5); DamagedHP is 0),
     TimerNow is Timer - 1,
     retract(pokemonCurrentHP(Effected, _)),
     retract(pokemonCurrentStatus(Effected, fireTrapped, _)),

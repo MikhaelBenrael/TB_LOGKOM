@@ -1,5 +1,8 @@
 initiateBoss:-
     asserta(bossActionPatternMemory([])),
+    generatePokemon(mewtwo, 20, bossId),
+    asserta(currentOpponent(bossId)),
+    battle,
     !.
 
 bossRemember(UserDecision) :-
@@ -83,11 +86,8 @@ opponentAction(Action) :-
     currentPokemonOut(Target),
     currentPokemonLoaded(Target, TargetSpecies),
     currentOpponent(Self),
-    currentPokemonLoaded(Self, SelfSpecies),
     pokemonType(TargetSpecies, TargetType),
-    pokemonType(SelfSpecies, SelfType),
     pokemonCurrentSkills(Self, SelfSkill1, SelfSkill2),
-    pokemonCurrentSkills(Target, TargetSkill1, TargetSkill2),
     skillType(SelfSkill1, SelfSkill1Type),
     skillStrength(SelfSkill1, SelfSkillStrength1),
     skillStrength(SelfSkill2, SelfSkillStrength2),

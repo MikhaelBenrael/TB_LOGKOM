@@ -19,34 +19,62 @@ battleTurnEnd :-
     endStatusCheck(Pokemon1),
     endStatusCheck(Pokemon2),
     !.
-damage(_, _, _, 10).
-battleAction(User, Target, Skill) :- % Skill
+
+damage(Attacker, Opponent, Attack, FinalDamage) :-
+    pokemonCurrentStats(Attacker, _, Atk, _),
+    pokemonCurrentStats(Opponent, _, _, Def),
+    ( (isSkill(Attack) -> 
+        skillStrength(Attack, Strength), 
+        Mod1 is Strength // 5,
+        skillType(Attack, SkillType),
+        currentPokemonLoaded(Opponent, OpponentSpecies),
+        pokemonType(OpponentSpecies, OpponentType),
+        typeEffectiveness(SkillType, OpponentType, Mod2))
+    ;   
+        (Mod1 is 1,
+        Mod2 is 1)
+    ),
+    ( pokemonCurrentActionStatus(Opponent, defending) ->
+        getName(Attacker, AttackerName),
+        getName(Opponent, OpponentName),
+        format('~w menahan sebagian serangan dari ~w~n', [OpponentName, AttackerName]),
+        Mod3 is 2/3
+    ; 
+        Mod3 is 1
+    ),
+    FinalDamage is ceiling((Atk / (Def * (1/5))) * Mod1 * Mod2 *Mod3),
+    !.
+
+applyDamage(Pokemon, Dmg) :-
+    pokemonCurrentHP(Pokemon, HP),
+    NewHP is max(0, HP - Dmg),
+    retractall(pokemonCurrentHP(Pokemon, _)),
+    assertz(pokemonCurrentHP(Pokemon, NewHP)),
+    !.
+
+battleAction(User, Target, attack) :- % attack
     getName(User, UserName),
-    
-    % === CEK COOLDOWN ===
-    (pokemonCurrentSkillCooldown(User, Skill, CD) ->
-        format('Skill ~w sedang cooldown selama ~w turn lagi.~n', [Skill, CD]),
-        !, fail
-    ; true),
-
-    format('~w menggunakan skill ~w!~n', [UserName, Skill]),
-
-    pokemonCurrentHP(Target, TargetHP),
-    damage(User, Target, Skill, DamageAmount),
-    NewTargetHP is TargetHP - DamageAmount,
-    retract(pokemonCurrentHP(Target, _)),
-    asserta(pokemonCurrentHP(Target, NewTargetHP)),
-
-    skillCooldown(Skill, CDVal),
-    (CDVal > 0 -> asserta(pokemonCurrentSkillCooldown(User, Skill, CDVal)) ; true),
-
-    skillEffect(Skill, Target, User),
+    getName(Target, TargetName),
+    format('~w menyerang ~w!', [UserName, TargetName]), nl,
+    damage(User, Target, attack, DamageAmount),
+    applyDamage(Target, DamageAmount),
     !.
 
 
 battleAction(User, _, defend) :- % defend
     getName(User, UserName),
     format('~w dalam posisi bertahan!', [UserName]), nl,
+    asserta(pokemonCurrentActionStatus(User, defending)),
+    !.
+
+battleAction(User, Target, Skill) :- % Skill
+    getName(User, UserName),
+    format('~w menggunakan skill ~w!~n', [UserName, Skill]),
+    damage(User, Target, Skill, DamageAmount),
+    applyDamage(Target, DamageAmount),
+    skillCooldown(Skill, CDVal),
+    (CDVal > 0 -> asserta(pokemonCurrentSkillCooldown(User, Skill, CDVal)) ; true),
+    skillEffect(Skill, Target, User),
     !.
 
 
@@ -57,29 +85,33 @@ battleTurn(PlayerDecision) :-
     nl,
     battleTurnStart,
     (pokemonCurrentActionStatus(PlayerPokemon, skipTurn);
-    (PlayerDecision = defend, battleAction(PlayerPokemon, _, PlayerDecision)); 
+    (PlayerDecision = defend, battleAction(PlayerPokemon, _, PlayerDecision), nl); 
     true),
     (pokemonCurrentActionStatus(OpponentPokemon, skipTurn);
-    (OpponentDecision = defend, battleAction(OpponentPokemon, _, OpponentDecision)); 
+    (OpponentDecision = defend, battleAction(OpponentPokemon, _, OpponentDecision), nl); 
     true),
     (pokemonCurrentActionStatus(PlayerPokemon, skipTurn);
-    (PlayerDecision \= defend, battleAction(PlayerPokemon, OpponentPokemon, PlayerDecision)); 
+    (PlayerDecision \= defend, battleAction(PlayerPokemon, OpponentPokemon, PlayerDecision), nl); 
     true),
-    (pokemonCurrentActionStatus(OpponentPokemon, skipTurn);
-    (OpponentDecision \= defend, battleAction(OpponentPokemon, PlayerPokemon, OpponentDecision)); 
+    ((pokemonCurrentActionStatus(OpponentPokemon, skipTurn));
+    (OpponentDecision \= defend, pokemonCurrentHP(OpponentPokemon, OppHP), OppHP > 0, 
+    battleAction(OpponentPokemon, PlayerPokemon, OpponentDecision), nl); 
     true),
     battleTurnEnd,
-    displayHealthBar,
-    displayBattleActions,
     (opponentLoseCheck; 
     (playerLoseCheck; true)),
+    displayHealthBar,
+    displayBattleActions,
     !.
 
 
 playerLoseCheck :-
     currentPokemonOut(Pokemon),
-    pokemonCurrentHP(Pokemon, 0),
-    findall(X, playerParty(X,_), PartyList),
+    pokemonCurrentHP(Pokemon, HP),
+    HP =< 0,
+    getName(Pokemon, Name),
+    format('~w tidak bisa bertarung lagi!~n', [Name]),
+    findall(X, playerParty(X), PartyList),
     pokemonAliveInParty(PartyList, N),
     ((N > 0, autoSwitchOut);
     battleLost), !.
@@ -90,22 +122,28 @@ opponentLoseCheck :-
     battleWon, !.
 
 battleWon :-
-    currentOpponent(Opponent),
-    getName(Opponent, OppName),
-    format('~w dikalahkan!~n', [OppName]),
-    ( OppName == 'Mewtwo' ->
+    ( (currentTurn(21) ->
         write('SELAMAT! Kamu mengalahkan boss terakhir dan menyelamatkan dunia Pokemon!'), nl,
-        halt
-    ; currentPokemonOut(PlayerPokemon),
+        halt)
+    ; (currentPokemonOut(PlayerPokemon),
       addExpAfterBattle(PlayerPokemon),
       dropItem,
-      exitbattle
+      currentOpponent(Opponent),
+      catchPokemon(Opponent),
+      exitbattle)
     ), !.
 
 battleLost :-
     write('Player sudah kehabisan pokemon sehat di party!'), nl,
     exitbattle,
     gameEnd, !.
+
+
+attack :-
+    battleTurn(attack).
+
+defend :-
+    battleTurn(defend).
 
 skill(SkillSlot) :-
     currentPokemonOut(Pokemon),
@@ -127,12 +165,15 @@ skill(SkillSlot) :-
 
 autoSwitchOut :-
     currentPokemonOut(Pokemon1),
-    currentPokemonLoaded(Pokemon1, Species1),
-    retract(playerParty(Pokemon1, Species1)),
+    getName(Pokemon1, Name1),
+    currentPokemonLoaded(Pokemon1, _),
+    retract(playerParty(Pokemon1)),
     retract(currentPokemonOut(Pokemon1)),
-    findall(X, playerParty(X, _), [Pokemon2|_]),
+    findall(X, playerParty(X), [Pokemon2|_]),
+    getName(Pokemon2, Name2),
     asserta(currentPokemonOut(Pokemon2)),
-    assertz(playerParty(Pokemon1, Species1)), !.
+    assertz(playerParty(Pokemon1)), 
+    format('~w menggantikan posisi ~w!~n', [Name2, Name1]),!.
 
 pokemonAliveInParty([], 0) :- !.
 pokemonAliveInParty([F|L], N) :-
@@ -140,10 +181,20 @@ pokemonAliveInParty([F|L], N) :-
     ((pokemonCurrentHP(F, 0), N is Next);
     (N is Next + 1)), !.
 
-battle :-
+battle(Species, Level) :-
+    format('Persiapkan dirimu!~n', []),
+    format('Pertarungan yang epik baru saja dimulai!~n', []),
+    generatePokemon(Species, Level, Opponent),
+    asserta(currentOpponent(Opponent)),
     asserta(playerInBattle(player)),
-    pokemonCurrentStats(Pokemon, _, Atk, Def),
-    asserta(pokemonBattlingStats(Pokemon, Atk, Def)), !.
+    findall(X, playerParty(X), [FirstSlot|_]),
+    asserta(currentPokemonOut(FirstSlot)),
+    pokemonCurrentStats(FirstSlot, _, AtkP, DefP),
+    pokemonCurrentStats(Opponent, _, AtkO, DefO),
+    asserta(pokemonBattlingStats(FirstSlot, AtkP, DefP)),
+    asserta(pokemonBattlingStats(Opponent, AtkO, DefO)), 
+    displayHealthBar, nl,
+    displayBattleActions, !.
 
 exitbattle :-
     retract(playerInBattle(player)),
@@ -151,20 +202,21 @@ exitbattle :-
     retractall(currentOpponent(_)),
     (retractall(pokemonCurrentStatus(_,_,_)); true),
     retractall(pokemonBattlingStats(_,_,_)),
+    showMap,
     !.
 
 % === ITEM DROP ===
 
 dropItem :-
     findall(Item, item(Item), ItemList),
-    tryDropItems(ItemList).
+    tryDropItems(ItemList), !.
 
 tryDropItems([]).
 tryDropItems([Item|Rest]) :-
     itemDropRate(Item, Rate),
     random(0, 100, Rand),
-    ( Rand < Rate ->
+    ( (Rand < Rate ->
         format('Kamu mendapatkan item: ~w!~n', [Item]),
-        insertToInventory(Item, 1)
+        insertToInventory(Item, 1))
     ; true),
     tryDropItems(Rest).

@@ -129,7 +129,7 @@ displayBattleActions :-
 
 displayExpBar :-
     currentPokemonOut(Pokemon),
-    playerParty(Pokemon, Species),
+    currentPokemonLoaded(Pokemon, Species),
     pokemonCurrentLevel(Pokemon, Lvl, Exp),
     pokemonRarity(Species, Rarity),
     rarityExpNeeded(Rarity, BaseExpNeeded),

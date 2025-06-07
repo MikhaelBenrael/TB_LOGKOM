@@ -1,7 +1,3 @@
-:- dynamic(playerInventory/2).
-:- dynamic(currentPokemonLoaded/2).
-:- dynamic(currentPokemonId/1).
-
 digitCount(Number, C) :-
     number_chars(Number, X),
     length(X, C), !.
@@ -72,6 +68,20 @@ addLists([F1|L1], [F2|L2], [F3|L3]) :-
     addLists(L1,L2,L3),
     F3 is F1 + F2, !.
 
+removeLastElement([_|[]], []) :- !.
+removeLastElement([F|L], [F|NewL]) :-
+    removeLastElement(L, NewL), !.
+    
+removeValFromList([],_,[]) :- !.
+removeValFromList([F|L], El, LNew) :-
+    removeValFromList(L, El, LCurr),
+    ((F == El, LCurr = LNew); append(LCurr, [F], LNew)), !.
+
+removeSetFromList(X, [], X) :- !.
+removeSetFromList(OriginalList, [F|L], NewList) :-
+    removeValFromList(OriginalList, F, NextList),
+    removeSetFromList(NextList, L, NewList), !.
+
 makeAscendingList(Y,X,[]) :- 
     Y > X, !.
 makeAscendingList(First, Last, [First|List]) :-
@@ -84,6 +94,13 @@ getListFromRange(List, FirstIdx, LastIdx, [ValNow|ListNow]) :-
     NextIdx is FirstIdx + 1,
     getValFromIdx(List, 0, FirstIdx, ValNow),
     getListFromRange(List, NextIdx, LastIdx, ListNow), !.
+
+getMaxLengthInList([], 0) :- !.
+getMaxLengthInList([F|L], N) :-
+    getMaxLengthInList(L, CurrN),
+    stringLength(F, CurrLength),
+    ((CurrLength > CurrN, N is CurrLength);
+    N is CurrN), !.
 
 listIsEqual([], []) :- !.
 listIsEqual([F1|L1], [F2|L2]) :-
@@ -106,13 +123,26 @@ generatePokemon(Species, Lvl, Id) :-
     HP is BaseHP + (Lvl - 1)*2,
     Atk is BaseAtk + Lvl - 1,
     Def is BaseDef + Lvl - 1,
+    pokemonRarity(Species, Rarity),
+    rarityExpNeeded(Rarity, ExpNeeded),
+    CurrentExp is ExpNeeded * (Lvl - 1),
+    pokemonSkills(Species, Skill1, 0),
     pokemonSkills(Species, Skill1, 0),
     ((Lvl >= 5, pokemonSkills(Species, Skill2, 5)); Skill2 = none),
     asserta(currentPokemonLoaded(Id, Species)),
-    asserta(pokemonCurrentLevel(Id, Lvl, 0)),
+    asserta(pokemonCurrentLevel(Id, Lvl, CurrentExp)),
     asserta(pokemonCurrentStats(Id, HP, Atk, Def)),
     asserta(pokemonCurrentHP(Id, HP)),
     asserta(pokemonCurrentSkills(Id, Skill1, Skill2)), !.
+
+removePokemonData(PokemonId) :-
+    retractall(currentPokemonLoaded(PokemonId, _)),
+    retractall(pokemonCurrentLevel(PokemonId, _, _)),
+    retractall(pokemonCurrentStats(PokemonId, _, _, _)),
+    retractall(pokemonCurrentHP(PokemonId, _)),
+    retractall(pokemonCurrentSkills(PokemonId,_,_)),
+    (retractall(pokemonCurrentSkillCooldown(PokemonId, _,_)) ; true), !.
+
 
 initiateInventory(0) :- !.
 initiateInventory(N) :-
@@ -144,10 +174,8 @@ splitPokemonAndItem([F|L], [], [F|L]) :-
 splitPokemonAndItem([F|L], [F|NewL], Rest) :-
     splitPokemonAndItem(L, NewL, Rest), !.
 
-removeLastElement([_|[]], []) :- !.
-removeLastElement([F|L], [F|NewL]) :-
-    removeLastElement(L, NewL), !.
-    
+
+
 
 insertToInventory(_, 0) :- !.
 insertToInventory(Item, Amount) :-
@@ -215,7 +243,7 @@ getName(Pokemon, NameString) :-
 pokemonMaxHP(Pokemon, MaxHP) :-
     currentPokemonLoaded(Pokemon, Species),
     pokemonBaseStats(Species, MaxHP, _, _).
-useItem(Item, Target) :-
+useItem(Item, _) :-
     \+ playerInventory(_, Item), !,
     format('Kamu tidak memiliki item ~w.~n', [Item]).
 useItem(potion, Target) :-
@@ -247,6 +275,21 @@ useItem(revive, Target) :-
     pokemonCurrentHP(Target, HP),
     HP > 0,
     write('Pokemon ini belum pingsan, tidak perlu revive.'), nl, !.
+useItem(rareCandy, Target) :-
+    currentPokemonLevel(Target, 20),
+    getName(Target, Name),
+    format('~w tidak bisa memakan Rare Candy lagi!~n', [Name]), !.
+    
+    
+useItem(rareCandy, Target) :-
+    currentPokemonLoaded(Target, Species),
+    getName(Target, Name),
+    format('~w memakan Rare Candy!~n', [Name]),
+    pokemonRarity(Species, Rarity),
+    rarityExpNeeded(Rarity, ExpGain),
+    giveExpToPokemon(Target, ExpGain),
+    removeFromInventory(rareCandy, 1),
+    !.
 useItem(_, _) :-
     write('Item tidak dikenali atau tidak dapat digunakan dengan cara ini.'), nl.
 

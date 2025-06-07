@@ -1,8 +1,4 @@
-:- include('static-facts.pl').
-:- include('dynamic-facts.pl').
-:- include('general-tools.pl').
-:- include('core-logic.pl').
-:- include('map.pl').
+
 
 % === VALIDASI STARTER ===
 validateStarterChoice(1, charmander) :- !.
@@ -13,7 +9,7 @@ validateStarterChoice(_, _) :-
 
 startGame :-
     retractall(player(_)),
-    retractall(playerParty(_, _)),
+    retractall(playerParty(_)),
     retractall(currentPokemonOut(_)),
     retractall(currentTurn(_)),
     retractall(playerCoord(_, _)),
@@ -57,11 +53,10 @@ startGame :-
     !, 
 
     % Initialize game state
-    generatePokemon(Starter1, 5, ID1),
-    generatePokemon(Starter2, 5, ID2),
-    assertz(playerParty(ID1, Starter1)),
-    assertz(playerParty(ID2, Starter2)),
-    assertz(currentPokemonOut(ID1)),
+    generatePokemon(Starter1, 1, ID1),
+    generatePokemon(Starter2, 1, ID2),
+    assertz(playerParty(ID1)),
+    assertz(playerParty(ID2)),
 
     % Initialize inventory
     maxInventorySlots(Max),
@@ -74,7 +69,7 @@ startGame :-
 
     % Success message
     nl, write('Game started successfully!'), nl,
-    format('Your starters: ~w (ID:~w) and ~w (ID:~w)~n', [Starter1, ID1, Starter2, ID2]),
+    format('Your starters: ~w and ~w ~n', [Starter1, Starter2]),
     write('You have 20 moves to defeat the final boss!'), nl,
     write('Gunakan command seperti "move(Direction).", "showMap.", dan lainnya untuk bermain.'), nl.
     
@@ -110,21 +105,22 @@ move(Direction) :-
     format('HP Pokemon dipulihkan sebanyak 20%% dari total max HP masing-masing.~n', []),
     % Handle encounter based on new position
     handleEncounter(NX, NY, Target),
-    showMap.
+    (playerInBattle(_);showMap),
+    !.
 
 move(_) :-
-    write('Gagal bergerak! Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!~n').
+    format('Gagal bergerak! Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!~n', []).
 
 % === HEAL PARTY ===
 healParty(Percent) :-
-    findall(Pokemon, playerParty(Pokemon, _), Pokemons),
+    findall(Pokemon, playerParty(Pokemon), Pokemons),
     healPokemons(Pokemons, Percent).
 
 healPokemons([], _).
 healPokemons([P|Rest], Percent) :-
     pokemonCurrentStats(P, MaxHP, _, _),
     pokemonCurrentHP(P, CurrentHP),
-    HealAmount is MaxHP * Percent,
+    HealAmount is ceiling(MaxHP * Percent),
     NewHP is min(MaxHP, CurrentHP + HealAmount),
     retract(pokemonCurrentHP(P, _)),
     asserta(pokemonCurrentHP(P, NewHP)),
@@ -146,8 +142,8 @@ handleEncounter(X, Y, common) :-
     showEncounterOptions(Species, Rarity, Level), !.
 
 handleEncounter(_, _, pokeCenter) :-
-    write('Kamu menemukan Pokemon Center!~n'),
-    write('Gunakan command "heal" untuk memulihkan semua Pokemon-mu.~n'), !.
+    format('Kamu menemukan Pokemon Center!~n',[]),
+    format('Gunakan command "heal" untuk memulihkan semua Pokemon-mu.~n',[]), !.
 
 handleEncounter(_, _, _) :- true.
 
@@ -167,42 +163,63 @@ showEncounterOptions(Species, Rarity, Level) :-
 % === HANDLE ENCOUNTER CHOICE ===
 handleEncounterChoice(1, Species, _, Level) :-
     format('Kamu memilih bertarung dengan ~w level ~d!~n', [Species, Level]),
-    write('Persiapkan dirimu!~n'),
-    write('Pertarungan yang epik baru saja dimulai!~n'),
     battle(Species, Level), !.
 
 handleEncounterChoice(2, Species, Rarity, Level) :-
-    format('Kamu mencoba menangkap ~w...~n', [Species]),
+    capitalizeFirstLetter(Species, PokemonName),
+    format('Kamu mencoba menangkap ~w liar...~n', [PokemonName]),
     ( playerInventory(_, pokeball) ->
         random(0, 35, RandomBonus),
         rarityCatchRate(Rarity, BaseRate),
         CatchRate is BaseRate + RandomBonus,
         format('Hasil catch rate: ~w~n', [CatchRate]),
         ( CatchRate > 50 ->
-            format('Kamu berhasil menangkap ~w!~n', [Species]),
             generatePokemon(Species, Level, NewID),
-            assertz(playerParty(NewID, Species)),
-            retract(playerInventory(FirstSlot, pokeball)),
-            assertz(playerInventory(FirstSlot, empty))
-        ; format('Kamu gagal menangkap ~w!~n', [Species]),
-          format('Persiapkan dirimu!~n'),
-          format('Pertarungan yang epik baru saja dimulai!~n'),
+            catchPokemon(NewID)
+        ; format('Kamu gagal menangkap ~w liar!~n', [PokemonName]),
+          removeFromInventory(pokeball, 1),
           battle(Species, Level)
         )
-    ; write('Kamu tidak memiliki pokeball!~n'),
-      write('Pertarungan yang epik baru saja dimulai!~n'),
+    ; format('Kamu tidak memiliki pokeball!~n', []),
       battle(Species, Level)
     ), !.
 
 handleEncounterChoice(3, _, _, _) :-
-    write('Kamu memilih kabur!~n'),
-    write('Skill issue.~n'),
-    retractall(currentOpponent(_)),
-    retractall(opponentLevel(_)), !.
+    format('Kamu memilih kabur!~n',[]),
+    format('Skill issue.~n',[]),
+    !.
 
 handleEncounterChoice(_, Species, Rarity, Level) :-
-    write('Pilihan tidak valid.~n'),
+    format('Pilihan tidak valid.~n'),
     showEncounterOptions(Species, Rarity, Level).
+
+catchPokemon(Pokemon) :-
+    playerInventory(_, pokeball),
+    currentPokemonLoaded(Pokemon, Species),
+    capitalizeFirstLetter(Species, PokemonName),
+    format('Kamu berhasil menangkap ~w liar!~n', [PokemonName]),
+    findall(X, playerParty(X), PartyList),
+    length(PartyList, PartyAmount),
+    (
+        (PartyAmount == 4, 
+            insertPokemonToInventory(Pokemon),
+            format('~w telah dimasukan ke dalam Inventory!~n', [PokemonName])
+        )
+        ;
+        (
+            assertz(playerParty(Pokemon)),
+            format('~w telah dimasukan ke dalam Party!~n', [PokemonName])
+        )
+    ),
+    removeFromInventory(pokeball, 1), !.
+
+catchPokemon(Pokemon) :-
+    format('Kamu tidak memiliki pokeball!~n', []),
+    currentPokemonLoaded(Pokemon, Species),
+    capitalizeFirstLetter(Species, PokemonName),
+    format('~w liar berhasil kabur!~n',[PokemonName]), 
+    removePokemonData(Pokemon), !.
+    
 
 % === SHOW MAP ===
 showMap :-

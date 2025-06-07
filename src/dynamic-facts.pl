@@ -3,6 +3,7 @@
 :- dynamic(pokemonCurrentLevel/3).
 :- dynamic(pokemonCurrentStats/4).
 :- dynamic(pokemonCurrentSkills/3). 
+:- dynamic(pokemonCurrentSkillCooldown/3). 
 :- dynamic(pokemonCurrentStatus/3). 
 :- dynamic(pokemonCurrentActionStatus/2). 
 :- dynamic(pokemonBattlingStats/3).
@@ -12,7 +13,7 @@
 :- dynamic(currentOpponent/1).
 :- dynamic(playerInBattle/1).
 :- dynamic(playerInventory/1).
-:- dynamic(playerParty/2).
+:- dynamic(playerParty/1).
 :- dynamic(playerCoord/2).
 :- dynamic(currentTurn/1).
 :- dynamic(mapCell/3).

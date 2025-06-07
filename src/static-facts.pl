@@ -10,6 +10,7 @@ pokemon(pikachu).
 pokemon(geodude).
 pokemon(snorlax).
 pokemon(articuno).
+pokemon(mewtwo).
 
 % Daftar Tipe Pokemon
 pokemonType(charmander, fire).
@@ -21,6 +22,7 @@ pokemonType(pikachu, electric).
 pokemonType(geodude, rock).
 pokemonType(snorlax, normal).
 pokemonType(articuno, ice).
+pokemonType(mewtwo, psychic).
 
 % Statistik Dasar Pokemon (HP, ATK, DEF)
 pokemonBaseStats(charmander, 35, 15, 10).
@@ -48,6 +50,7 @@ pokemonRarity(pikachu, rare).
 pokemonRarity(geodude, rare).
 pokemonRarity(snorlax, epic).
 pokemonRarity(articuno, legendary).
+pokemonRarity(mewtwo, boss).
 
 % Daftar Skill yang Dapat di Pelajari Pokemon dan Level Skill Tersebut Dipelajari
 pokemonSkills(charmander, scratch, 0).
@@ -106,6 +109,7 @@ skillType(mindShock, psychic).
 
 % Daftar Nilai Kekuatan Skill
 skillStrength(tackle, 35).
+skillStrength(scratch, 35).
 skillStrength(ember, 40).
 skillStrength(waterGun, 40).
 skillStrength(gust, 30).
@@ -125,6 +129,7 @@ rarityExpNeeded(common, 20).
 rarityExpNeeded(rare, 30).
 rarityExpNeeded(epic, 40).
 rarityExpNeeded(legendary, 50).
+rarityExpNeeded(boss, 50).
 
 % Bobot EXP yang Didapatkan dari Battle
 rarityExpGiven(common, 10).
@@ -161,6 +166,7 @@ typeEffectiveness(ice, fire, 0.5).
 typeEffectiveness(ice, rock, 0.5).
 typeEffectiveness(ice, water, 0.5).
 typeEffectiveness(normal, rock, 0.5).
+typeEffectiveness(_,_,1).
 
 mapSize(8, 8).
 /* Simbol peta */
@@ -173,6 +179,7 @@ cell_symbol(hidden, ' ').
 /* Jumlah objek peta */
 grassCount(32).
 commonCount(10).
+commonStaticCount(3).
 rareCount(5).
 epicCount(3).
 legendaryCount(1).

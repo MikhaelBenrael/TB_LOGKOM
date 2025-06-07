@@ -7,7 +7,8 @@ setupMap :-
         )
     ),
     grassCount(GC), placeRandom(GC, grass),
-    commonCount(CC), placeCommon(CC),
+    commonStaticCount(CSC), placeCommon(CSC),
+    commonCount(CC), CGC is CC - CSC, placeRandomOn(grass, CGC, common),
     rareCount(RC), placeRandomOn(grass, RC, rare),
     epicCount(EC), placeRandomOn(grass, EC, epic),
     legendaryCount(LC), placeRandomOn(grass, LC, legendary),
