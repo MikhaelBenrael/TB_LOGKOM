@@ -23,4 +23,5 @@
 :- dynamic(grassInfo/5).
 :- dynamic(commonstaticencounter/4).
 :- dynamic(opponentLevel/1).
+:- dynamic(healUsed/1).
 

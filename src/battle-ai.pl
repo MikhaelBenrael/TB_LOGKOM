@@ -1,8 +1,6 @@
-initiateBoss:-
+initiateBossFight:-
     asserta(bossActionPatternMemory([])),
-    generatePokemon(mewtwo, 20, bossId),
-    asserta(currentOpponent(bossId)),
-    battle,
+    battle(mewtwo, 20),
     !.
 
 bossRemember(UserDecision) :-

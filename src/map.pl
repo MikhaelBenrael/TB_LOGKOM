@@ -12,7 +12,8 @@ setupMap :-
     rareCount(RC), placeRandomOn(grass, RC, rare),
     epicCount(EC), placeRandomOn(grass, EC, epic),
     legendaryCount(LC), placeRandomOn(grass, LC, legendary),
-    placePlayer.
+    placePlayer,
+    placePokeCenter.
 
 placeRandom(0, _) :- !.
 placeRandom(N, Obj) :-
@@ -55,6 +56,14 @@ placePlayer :-
     assertz(playerCoord(X, Y)).
 
 placePlayer :- placePlayer.
+
+placePokeCenter :-
+    random(0,8,X), random(0,8,Y),
+    mapCell(X, Y, empty), !,
+    retract(mapCell(X, Y, empty)),
+    assertz(mapCell(X, Y, pokeCenter)).
+
+placePokeCenter :- placePokeCenter.
 
 % === RANDOMIZATION HELPERS ===
 randomLevel(Rarity, Level) :-

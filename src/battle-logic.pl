@@ -23,6 +23,8 @@ battleTurnEnd :-
 damage(Attacker, Opponent, Attack, FinalDamage) :-
     pokemonCurrentStats(Attacker, _, Atk, _),
     pokemonCurrentStats(Opponent, _, _, Def),
+    getName(Attacker, AttackerName),
+    getName(Opponent, OpponentName),
     ( (isSkill(Attack) -> 
         skillStrength(Attack, Strength), 
         Mod1 is Strength // 5,
@@ -34,9 +36,10 @@ damage(Attacker, Opponent, Attack, FinalDamage) :-
         (Mod1 is 1,
         Mod2 is 1)
     ),
+    ((Mod2 == 1.5, format('Serangan ~w super-efektif terhadap ~w!', [AttackerName, OpponentName]));
+    (Mod2 == 0.5, format('Serangan ~w tidak terlalu efektif terhadap ~w', [AttackerName, OpponentName]));
+    true),
     ( pokemonCurrentActionStatus(Opponent, defending) ->
-        getName(Attacker, AttackerName),
-        getName(Opponent, OpponentName),
         format('~w menahan sebagian serangan dari ~w~n', [OpponentName, AttackerName]),
         Mod3 is 2/3
     ; 
@@ -138,8 +141,10 @@ battleWon :-
 
 battleLost :-
     write('Player sudah kehabisan pokemon sehat di party!'), nl,
+    write('Player melarikan diri...'), nl,
     exitbattle,
-    gameEnd, !.
+    ((bossActionPatternMemory(_), gameEnd); true),
+    !.
 
 
 attack :-
@@ -201,7 +206,7 @@ battle(Species, Level) :-
     displayBattleActions, !.
 
 exitbattle :-
-    retract(playerInBattle(player)),
+    retract(playerInBattle(_)),
     retractall(currentPokemonOut(_)),
     retractall(currentOpponent(_)),
     (retractall(pokemonCurrentStatus(_,_,_)); true),

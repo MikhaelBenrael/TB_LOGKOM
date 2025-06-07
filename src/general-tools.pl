@@ -63,6 +63,13 @@ addValToIdx([F|L], N, Idx, Val, [FNew|ListNow]) :-
     ((Next =:= Idx, FNew is F + Val);
     (FNew is F)), !.
 
+setValToIdx([], _, _, _, []) :- !.
+setValToIdx([F|L], N, Idx, Val, [FNew|ListNow]) :-
+    Next is N + 1,
+    setValToIdx(L, Next, Idx, Val, ListNow),
+    ((Next =:= Idx, FNew = Val);
+    (FNew = F)), !.
+
 addLists([], [], []) :- !.
 addLists([F1|L1], [F2|L2], [F3|L3]) :-
     addLists(L1,L2,L3),
@@ -174,6 +181,11 @@ fillRestInventory([F1|L1], [F2|L2]) :-
     assertz(playerInventory(F1, F2)),
     fillRestInventory(L1, L2), !.
 
+fillRestParty([]) :- !.
+fillRestParty([F|L]) :-
+    assertz(playerParty(F)),
+    fillRestParty(L), !.
+
 splitList([], _, [], []) :- !.
 splitList([Seperator|Rest], Seperator, [], [Seperator|Rest]) :- !.
 splitList([F|L], Seperator, [F|NewL], Rest) :-
@@ -252,20 +264,33 @@ capitalizeFirstLetter(String, StringCapitalized) :-
 getName(Pokemon, NameString) :-
     currentPokemonLoaded(Pokemon, Name),
     capitalizeFirstLetter(Name, Name1),
-    ((currentOpponent(Pokemon), Title = ' liar');
+    ((currentOpponent(Pokemon), \+(pokemonRarity(Name, boss)), Title = ' liar');
     Title = ''),
     combineString(Name1, Title, NameString), !.
+
+getPokemonFromPartyIdx(PartyIdx, PokemonId) :-
+    findall(X, playerParty(X), PartyList),
+    length(PartyList, PartyLen),
+    PartyIdx > 0, PartyIdx =< PartyLen,
+    getValFromIdx(PartyList, 0, PartyIdx, PokemonId), !.
 
 % === USE ITEM ===
 
 pokemonMaxHP(Pokemon, MaxHP) :-
     currentPokemonLoaded(Pokemon, Species),
     pokemonBaseStats(Species, MaxHP, _, _).
+
 useItem(Item, _) :-
     \+ playerInventory(_, Item), !,
-    format('Kamu tidak memiliki item ~w.~n', [Item]).
-useItem(potion, Target) :-
+    format('Kamu tidak memiliki item ~w.~n', [Item]), !.
+useItem(_, TargetIdx) :-
+    findall(X, playerParty(X), PartyList),
+    length(PartyList, PartyLen),
+    (TargetIdx =< 0; TargetIdx > PartyLen),
+    format('Index party yang dituju tidak valid!~n',[]), !.
+useItem(potion, TargetIdx) :-
     playerInventory(_, potion),
+    getPokemonFromPartyIdx(TargetIdx, Target),
     pokemonCurrentHP(Target, HP),
     pokemonMaxHP(Target, MaxHP),
     NewHP is min(MaxHP, HP + 20),
@@ -273,14 +298,16 @@ useItem(potion, Target) :-
     asserta(pokemonCurrentHP(Target, NewHP)),
     removeFromInventory(potion, 1),
     format('~w dipulihkan sebesar 20 HP (Total HP: ~w).~n', [Target, NewHP]), !.
-useItem(ether, Target) :-
+useItem(ether, TargetIdx) :-
     playerInventory(_, ether),
+    getPokemonFromPartyIdx(TargetIdx, Target),
     findall(Skill, pokemonCurrentSkillCooldown(Target, Skill, _), CDList),
     forall(member(Skill, CDList), retract(pokemonCurrentSkillCooldown(Target, Skill, _))),
     removeFromInventory(ether, 1),
     format('Cooldown seluruh skill ~w direset.~n', [Target]), !.
-useItem(revive, Target) :-
+useItem(revive, TargetIdx) :-
     playerInventory(_, revive),
+    getPokemonFromPartyIdx(TargetIdx, Target),
     pokemonCurrentHP(Target, HP),
     HP =< 0,
     pokemonMaxHP(Target, MaxHP),
@@ -289,17 +316,20 @@ useItem(revive, Target) :-
     asserta(pokemonCurrentHP(Target, NewHP)),
     removeFromInventory(revive, 1),
     format('~w dihidupkan kembali dengan ~w HP!~n', [Target, NewHP]), !.
-useItem(revive, Target) :-
+useItem(revive, TargetIdx) :-
+    getPokemonFromPartyIdx(TargetIdx, Target),
     pokemonCurrentHP(Target, HP),
     HP > 0,
     write('Pokemon ini belum pingsan, tidak perlu revive.'), nl, !.
-useItem(rareCandy, Target) :-
+useItem(rareCandy, TargetIdx) :-
+    getPokemonFromPartyIdx(TargetIdx, Target),
     currentPokemonLevel(Target, 20),
     getName(Target, Name),
     format('~w tidak bisa memakan Rare Candy lagi!~n', [Name]), !.
     
     
-useItem(rareCandy, Target) :-
+useItem(rareCandy, TargetIdx) :-
+    getPokemonFromPartyIdx(TargetIdx, Target),
     currentPokemonLoaded(Target, Species),
     getName(Target, Name),
     format('~w memakan Rare Candy!~n', [Name]),

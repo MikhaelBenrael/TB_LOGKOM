@@ -14,5 +14,8 @@
 devTool(getMewtwo) :-
     generatePokemon(mewtwo, 99, Id),
     asserta(playerParty(Id)), !.
+devTool(getSnorlax) :-
+    generatePokemon(snorlax, 17, Id),
+    asserta(playerParty(Id)), !.
 devTool(getRareCandy) :-
     insertToInventory(rareCandy, 10), !.

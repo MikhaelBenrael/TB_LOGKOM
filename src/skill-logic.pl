@@ -20,6 +20,18 @@ skillEffect(thunderShock, Target, _) :-
     \+ (pokemonCurrentStatus(Target, paralyzed, _), pokemonAbility(Target, magicGuard)),
     asserta(pokemonCurrentStatus(Target, paralyzed, 99999)), !.
 
+skillEffect(psychicBlast, Target, _) :-
+    \+ (pokemonCurrentStatus(Target, confused, _), pokemonAbility(Target, magicGuard)),
+    asserta(pokemonCurrentStatus(Target, confused, 99999)), !.
+
+skillEffect(mindShock, _, User) :-
+    currentOpponent(User),
+    getName(User, Name),
+    findall(X, (playerParty(X), pokemonCurrentHP(X, HP), HP > 0), AlivePartyList),
+    format('Seluruh Pokemon di Party terkena serangan mental!~n', [Name]),
+    damageAllPartyMembers(AlivePartyList, User), !.
+    
+
 skillEffect(rest, _, User) :-
     pokemonCurrentStats(User, MaxHP, _, _),
     pokemonCurrentHP(User, HP),
@@ -32,6 +44,16 @@ skillEffect(rest, _, User) :-
 
 skillEffect(_,_,_).
 
+damageAllPartyMembers([], _) :- !.
+damageAllPartyMembers([F|L], User) :-
+    currentPokemonOut(F),
+    damageAllPartyMembers(L, User), !.
+damageAllPartyMembers([F|L], User) :-
+    getName(F, Name),
+    getName(User, BossName),
+    format('~w terkena serangan ~w!~n', [Name, BossName]),
+    applyDamage(F, 5),
+    damageAllPartyMembers(L, User), !.
 
 statusEffect(_, Effected) :-
     pokemonAbility(Effected, magicGuard), !.
@@ -66,6 +88,15 @@ statusEffect(paralyzed, Effected) :-
     asserta(pokemonCurrentActionStatus(Effected, skipTurn)),
     retract(pokemonCurrentStatus(Effected, paralyzed, _)), !.
 
+statusEffect(confused, Effected) :-
+    pokemonCurrentStatus(Effected, paralyzed, _),
+    random(0,10,X),
+    X < 2,
+    getName(Effected, Name),
+    format('~w kebingungan! Ia tidak jadi bergerak!', [Name]), nl,
+    asserta(pokemonCurrentActionStatus(Effected, skipTurn)),
+    retract(pokemonCurrentStatus(Effected, confused, _)), !.
+
 statusEffect(fireTrapped, Effected) :-
     pokemonCurrentHP(Effected, HP),
     pokemonCurrentStatus(Effected, fireTrapped, Timer),
@@ -79,6 +110,7 @@ statusEffect(fireTrapped, Effected) :-
     asserta(pokemonCurrentStatus(Effected, fireTrapped, TimerNow)), !.
 
 startStatusCheck(Pokemon) :-
+    (statusEffect(confused, Pokemon); true),
     (statusEffect(paralyzed, Pokemon); true),
     (statusEffect(asleep, Pokemon); true), !.
 

@@ -1,25 +1,7 @@
-getStatusesString([], String, _, String, []) :- !.
-getStatusesString([F|L], String, MaxLineLength, StringNew, LNew) :-
-    combineString('(', F, String1),
-    combineString(String1, ')', String2),
-    stringLength(String, SL),
-    stringLength(String2, SLAdd),
-    ((MaxLineLength < SL + SLAdd,
-    LNew = [F|L],
-    StringNew = String);
-    (combineString(String,String2,String3),
-    getStatusesString(L, String3, MaxLineLength, StringNew, LNew))), !.
-
-displayStatus([],[],_,_) :- !.
-displayStatus(List1,List2, HPBarLength, SpaceBetween) :-
-    getStatusesString(List1, '', HPBarLength, StatusString1, ListNew1),
-    getStatusesString(List2, '', HPBarLength, StatusString2, ListNew2),
-    leftWrite(StatusString1, HPBarLength),
-    repeatWrite(' ', SpaceBetween),
-    rightWrite(StatusString2, HPBarLength),
-    nl,
-    displayStatus(ListNew1,ListNew2, HPBarLength, SpaceBetween),
-    !.
+printStatuses([]) :- !.
+printStatuses([F|L]) :-
+    format('(~w)', [F]),
+    printStatuses(L), !.
 
 % Render health bar dari 20 blok
 renderHealthBar(CurrHP, MaxHP) :-
@@ -29,7 +11,7 @@ renderHealthBar(CurrHP, MaxHP) :-
     Empty is BarLength - Filled,
     repeatWrite('#', Filled),
     repeatWrite('-', Empty),
-    format(' ~d/~d HP~n', [CurrHP, MaxHP]).
+    format(' ~d/~d HP', [CurrHP, MaxHP]).
     
 displayHealthBar :-
     nl,
@@ -47,12 +29,17 @@ displayHealthBar :-
     % HP Player
     pokemonCurrentStats(PlayerPoke, MaxHP1, _, _),
     pokemonCurrentHP(PlayerPoke, CurrHP1),
+    findall(X, pokemonCurrentStatus(PlayerPoke, X, _), StatusList1),
     write(PlayerName), write(': '), renderHealthBar(CurrHP1, MaxHP1),
+    printStatuses(StatusList1),
+    nl,
 
     % HP Opponent
     pokemonCurrentStats(OpponentPoke, MaxHP2, _, _),
     pokemonCurrentHP(OpponentPoke, CurrHP2),
+    findall(Z, pokemonCurrentStatus(OpponentPoke, Z, _), StatusList2),
     write(OpponentName), write(': '), renderHealthBar(CurrHP2, MaxHP2),
+    printStatuses(StatusList2), nl,
     nl.
 
 

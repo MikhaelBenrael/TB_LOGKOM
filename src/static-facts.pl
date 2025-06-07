@@ -170,6 +170,7 @@ typeEffectiveness(_,_,1).
 
 mapSize(8, 8).
 /* Simbol peta */
+cell_symbol(pokeCenter, 'H').
 cell_symbol(empty, '.').
 cell_symbol(grass, '#').
 cell_symbol(player, 'P').

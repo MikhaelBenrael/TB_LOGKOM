@@ -25,6 +25,8 @@ startGame :-
     retractall(pokemonCurrentStats(_, _, _, _)),
     retractall(pokemonCurrentHP(_, _)),
     retractall(pokemonCurrentSkills(_, _, _)),
+    retractall(pokemonCurrentSkillCooldown(_, _, _, _)),
+    retractall(bossActionPatternMemory(_)),
     retractall(grassInfo(_, _, _, _, _)),
     retractall(commonstaticencounter(_, _, _, _)),
     retractall(currentPokemonId(_)),
@@ -70,6 +72,7 @@ startGame :-
     % Initialize game mechanics
     assertz(currentTurn(20)),
     setupMap,
+    assertz(healUsed(0)),
 
     % Success message
     nl, write('Game started successfully!'), nl,
@@ -93,9 +96,10 @@ move(Direction) :-
     NX >= 0, NX < MaxX, NY >= 0, NY < MaxY,
     % Update player position
     retract(mapCell(X, Y, player)),
-    assertz(mapCell(X, Y, empty)),
+    (mapCell(X, Y, pokeCenter); assertz(mapCell(X, Y, empty))),
     retract(mapCell(NX, NY, Target)),
-    assertz(mapCell(NX, NY, player)),
+    ((Target = pokeCenter, assertz(mapCell(NX, NY, pokeCenter))); true),
+    asserta(mapCell(NX, NY, player)),
     retract(playerCoord(X, Y)),
     assertz(playerCoord(NX, NY)),
     % Update turn count
@@ -108,8 +112,11 @@ move(Direction) :-
     format('Sisa turn: ~d~n', [T1]),
     format('HP Pokemon dipulihkan sebanyak 20%% dari total max HP masing-masing.~n', []),
     % Handle encounter based on new position
-    handleEncounter(NX, NY, Target),
-    !.
+    ( T1 =< 0 ->
+        write('Turn habis! Saatnya melawan Mewtwo!'), nl,
+        initiateBossFight
+    ; handleEncounter(NX, NY, Target)
+    ), !.
 
 move(_) :-
     format('Gagal bergerak! Kamu berada di ujung map, silahkan bergerak ke arah yang berbeda!~n', []).
@@ -244,9 +251,9 @@ showMap :-
         (forall(between(0,7,X),
             (mapCell(X, Y, C), cell_symbol(C, S), write(S), write(' '))
         ), nl)
-    ).
+    ), !.
 
 gameEnd :-
-    format('Anda kembali ke rumah kecewa tidak dapat menjadi master Pokemon~n.', []),
+    format('Anda kembali ke rumah kecewa tidak dapat menjadi master Pokemon...~n', []),
     retractall(playingGame(_)), !.
     
