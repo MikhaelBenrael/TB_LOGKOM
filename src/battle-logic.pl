@@ -20,30 +20,35 @@ battleTurnEnd :-
     endStatusCheck(Pokemon2),
     !.
 damage(_, _, _, 10).
-battleAction(User, Target, attack) :- % attack
+battleAction(User, Target, Skill) :- % Skill
     getName(User, UserName),
-    getName(Target, TargetName),
-    format('~w menyerang ~w!', [UserName, TargetName]), nl,
+    
+    % === CEK COOLDOWN ===
+    (pokemonCurrentSkillCooldown(User, Skill, CD) ->
+        format('Skill ~w sedang cooldown selama ~w turn lagi.~n', [Skill, CD]),
+        !, fail
+    ; true),
+
+    format('~w menggunakan skill ~w!~n', [UserName, Skill]),
+
+    pokemonCurrentHP(Target, TargetHP),
+    damage(User, Target, Skill, DamageAmount),
+    NewTargetHP is TargetHP - DamageAmount,
+    retract(pokemonCurrentHP(Target, _)),
+    asserta(pokemonCurrentHP(Target, NewTargetHP)),
+
+    skillCooldown(Skill, CDVal),
+    (CDVal > 0 -> asserta(pokemonCurrentSkillCooldown(User, Skill, CDVal)) ; true),
+
+    skillEffect(Skill, Target, User),
     !.
+
 
 battleAction(User, _, defend) :- % defend
     getName(User, UserName),
     format('~w dalam posisi bertahan!', [UserName]), nl,
     !.
 
-
-battleAction(User, Target, Skill) :- % Skill
-    getName(User, UserName),
-    format('~w menggunakan skill ~w!', [UserName, Skill]), nl,
-    pokemonCurrentHP(Target, TargetHP),
-    damage(User, Target, Skill, DamageAmount),
-    NewTargetHP is TargetHP - DamageAmount,
-    retract(pokemonCurrentHP(Target, _)),
-    asserta(pokemonCurrentHP(Target, NewTargetHP)),
-    skillCooldown(Skill, CD),
-    ((CD > 0, asserta(pokemonCurrentSkillCooldown(User, Skill, CD))); true),
-    skillEffect(Skill, Target, User),
-    !.
 
 battleTurn(PlayerDecision) :-
     currentPokemonOut(PlayerPokemon),
@@ -85,10 +90,17 @@ opponentLoseCheck :-
     battleWon, !.
 
 battleWon :-
-    currentPokemonOut(Opponent),
+    currentOpponent(Opponent),
     getName(Opponent, OppName),
-    format('~w dikalahkan!', [OppName]),
-    exitbattle, !.
+    format('~w dikalahkan!~n', [OppName]),
+    ( OppName == 'Mewtwo' ->
+        write('SELAMAT! Kamu mengalahkan boss terakhir dan menyelamatkan dunia Pokemon!'), nl,
+        halt
+    ; currentPokemonOut(PlayerPokemon),
+      addExpAfterBattle(PlayerPokemon),
+      dropItem,
+      exitbattle
+    ), !.
 
 battleLost :-
     write('Player sudah kehabisan pokemon sehat di party!'), nl,
@@ -99,13 +111,19 @@ skill(SkillSlot) :-
     currentPokemonOut(Pokemon),
     getName(Pokemon, Name),
     pokemonCurrentSkills(Pokemon, Skill1, Skill2),
-    ((SkillSlot =:= 1, SkillChosen = Skill1);
-    (SkillSlot =:= 2, ((Skill2 \= none, SkillChosen = Skill2);
-    (format('~w belum memiliki skill di slot tersebut!', [Name]), !, fail)));
-    (write('Pilihlah skill slot yang valid!'), !, fail)),
-    ((pokemonCurrentSkillCooldown(Pokemon, SkillChosen, CD), 
-    format('Skill ~w sedang cooldown selama ~w turn lagi.', [SkillChosen, CD]));
-    battleTurn(SkillChosen)), !.
+    (
+        (SkillSlot =:= 1 -> SkillChosen = Skill1;
+         SkillSlot =:= 2 -> 
+            (Skill2 \= none -> SkillChosen = Skill2;
+             format('~w belum memiliki skill di slot tersebut!~n', [Name]), !, fail);
+         format('Pilihan slot skill tidak valid.~n'), !, fail),
+        (pokemonCurrentSkillCooldown(Pokemon, SkillChosen, CD) ->
+            format('Skill ~w sedang cooldown selama ~w turn lagi. Silakan pilih aksi lain.~n', [SkillChosen, CD]),
+            !, fail
+        ;
+            battleTurn(SkillChosen)
+        )
+    ), !.
 
 autoSwitchOut :-
     currentPokemonOut(Pokemon1),
@@ -134,3 +152,19 @@ exitbattle :-
     (retractall(pokemonCurrentStatus(_,_,_)); true),
     retractall(pokemonBattlingStats(_,_,_)),
     !.
+
+% === ITEM DROP ===
+
+dropItem :-
+    findall(Item, item(Item), ItemList),
+    tryDropItems(ItemList).
+
+tryDropItems([]).
+tryDropItems([Item|Rest]) :-
+    itemDropRate(Item, Rate),
+    random(0, 100, Rand),
+    ( Rand < Rate ->
+        format('Kamu mendapatkan item: ~w!~n', [Item]),
+        insertToInventory(Item, 1)
+    ; true),
+    tryDropItems(Rest).

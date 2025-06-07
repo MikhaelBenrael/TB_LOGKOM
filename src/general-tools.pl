@@ -150,27 +150,21 @@ removeLastElement([F|L], [F|NewL]) :-
     
 
 insertToInventory(_, 0) :- !.
-insertToInventory(Item, 1) :-
-    inventoryList(FullIdList, FullItemList),
-    splitList(FullItemList, Item, _, ListB),
-    ListB == [],
-    splitList(FullItemList, empty, FirstHalf, [_|SecondHalf]),
-    append([Item], SecondHalf, NewSecondHalf),
-    append(FirstHalf, NewSecondHalf, NewItemList),
-    retractall(playerInventory(_,_)),
-    fillRest(FullIdList, NewItemList),
-    !.
 insertToInventory(Item, Amount) :-
-    Next is Amount - 1,
-    insertToInventory(Item, Next),
-    inventoryList(FullIdList, FullItemList),
-    splitList(FullItemList, Item, FirstHalf, SecondHalf),
-    append([Item], SecondHalf, SecondHalf1),
-    removeLastElement(SecondHalf1, NewSecondHalf),
-    append(FirstHalf, NewSecondHalf, NewItemList),
-    retractall(playerInventory(_,_)),
-    fillRest(FullIdList, NewItemList),
-    !.
+    findall(ID, playerInventory(ID, empty), EmptySlots),
+    length(EmptySlots, EmptyCount),
+    (EmptyCount >= Amount ->
+        insertItemsToSlots(Item, Amount, EmptySlots)
+    ;
+        format('Inventory penuh! Tidak dapat menambahkan ~w.~n', [Item]), fail
+    ).
+insertItemsToSlots(_, 0, _) :- !.
+insertItemsToSlots(Item, N, [SlotID | RestSlots]) :-
+    retract(playerInventory(SlotID, empty)),
+    asserta(playerInventory(SlotID, Item)),
+    N1 is N - 1,
+    insertItemsToSlots(Item, N1, RestSlots).
+
 
 removeFromInventory(_, 0) :- !.
 removeFromInventory(Item, Amount) :-
@@ -215,5 +209,45 @@ getName(Pokemon, NameString) :-
     ((currentOpponent(Pokemon), Title = ' liar');
     Title = ''),
     combineString(Name1, Title, NameString), !.
+
+% === USE ITEM ===
+
+pokemonMaxHP(Pokemon, MaxHP) :-
+    currentPokemonLoaded(Pokemon, Species),
+    pokemonBaseStats(Species, MaxHP, _, _).
+useItem(Item, Target) :-
+    \+ playerInventory(_, Item), !,
+    format('Kamu tidak memiliki item ~w.~n', [Item]).
+useItem(potion, Target) :-
+    playerInventory(_, potion),
+    pokemonCurrentHP(Target, HP),
+    pokemonMaxHP(Target, MaxHP),
+    NewHP is min(MaxHP, HP + 20),
+    retract(pokemonCurrentHP(Target, _)),
+    asserta(pokemonCurrentHP(Target, NewHP)),
+    removeFromInventory(potion, 1),
+    format('~w dipulihkan sebesar 20 HP (Total HP: ~w).~n', [Target, NewHP]), !.
+useItem(ether, Target) :-
+    playerInventory(_, ether),
+    findall(Skill, pokemonCurrentSkillCooldown(Target, Skill, _), CDList),
+    forall(member(Skill, CDList), retract(pokemonCurrentSkillCooldown(Target, Skill, _))),
+    removeFromInventory(ether, 1),
+    format('Cooldown seluruh skill ~w direset.~n', [Target]), !.
+useItem(revive, Target) :-
+    playerInventory(_, revive),
+    pokemonCurrentHP(Target, HP),
+    HP =< 0,
+    pokemonMaxHP(Target, MaxHP),
+    NewHP is round(MaxHP * 0.3),
+    retract(pokemonCurrentHP(Target, _)),
+    asserta(pokemonCurrentHP(Target, NewHP)),
+    removeFromInventory(revive, 1),
+    format('~w dihidupkan kembali dengan ~w HP!~n', [Target, NewHP]), !.
+useItem(revive, Target) :-
+    pokemonCurrentHP(Target, HP),
+    HP > 0,
+    write('Pokemon ini belum pingsan, tidak perlu revive.'), nl, !.
+useItem(_, _) :-
+    write('Item tidak dikenali atau tidak dapat digunakan dengan cara ini.'), nl.
 
     

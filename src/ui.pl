@@ -20,59 +20,39 @@ displayStatus(List1,List2, HPBarLength, SpaceBetween) :-
     nl,
     displayStatus(ListNew1,ListNew2, HPBarLength, SpaceBetween),
     !.
+
+% Render health bar dari 20 blok
+renderHealthBar(CurrHP, MaxHP) :-
+    BarLength is 20,
+    Percent is CurrHP / MaxHP,
+    Filled is round(Percent * BarLength),
+    Empty is BarLength - Filled,
+    repeatWrite('#', Filled),
+    repeatWrite('-', Empty),
+    format(' ~d/~d HP~n', [CurrHP, MaxHP]).
     
 displayHealthBar :-
-    HPBarLength is 20,
-    SpaceBetween is 12,
-    CharPerLine is 2*HPBarLength + SpaceBetween,
-    currentPokemonOut(Pokemon1),
-    currentPokemonLoaded(Pokemon1, P1Species),
-    currentOpponent(Pokemon2),
-    currentPokemonLoaded(Pokemon2, P2Species),
-    capitalizeFirstLetter(P1Species, P1Name),
-    capitalizeFirstLetter(P2Species, P2Name),
-    pokemonCurrentLevel(Pokemon1, Lvl1, _),
-    pokemonCurrentLevel(Pokemon2, Lvl2, _),
-    stringLength(P1Species, NameLength1),
-    stringLength(P2Species, NameLength2),
-    digitCount(Lvl1, LvlLength1),
-    digitCount(Lvl2, LvlLength2),
-    NameSpace is CharPerLine - NameLength1 - NameLength2 - LvlLength1 - LvlLength2 - 6,
-    format('~w Lv~w', [P1Name, Lvl1]),
-    repeatWrite(' ', NameSpace),
-    format('Lv~w ~w', [Lvl2, P2Name]),
-    nl,
-    repeatWrite('_', HPBarLength),
-    repeatWrite(' ', SpaceBetween),
-    repeatWrite('_', HPBarLength),
-    nl,
-    pokemonCurrentStats(Pokemon1, MaxHP1, _, _),
-    pokemonCurrentStats(Pokemon2, MaxHP2, _, _),
-    pokemonCurrentHP(Pokemon1, CurrHP1),
-    pokemonCurrentHP(Pokemon2, CurrHP2),
-    HPBarPlayer is CurrHP1*HPBarLength//MaxHP1 - 1,
-    HPBarOpponent is CurrHP2*HPBarLength//MaxHP2 - 1,
-    CurrSpace is CharPerLine - HPBarPlayer - HPBarOpponent - 2,
-    repeatWrite('_', HPBarPlayer),
-    write('/'),
-    repeatWrite(' ', CurrSpace),
-    write('\\'),
-    repeatWrite('_', HPBarOpponent), 
-    nl,
-    digitCount(CurrHP1, CurrHPLength1),
-    digitCount(CurrHP2, CurrHPLength2),
-    digitCount(MaxHP1, MaxHPLength1),
-    digitCount(MaxHP1, MaxHPLength2),
-    CurrSpace2 is CharPerLine - CurrHPLength1 - CurrHPLength2 - MaxHPLength1 - MaxHPLength2 - 2,
-    format('~w/~w', [CurrHP1, MaxHP1]),
-    repeatWrite(' ', CurrSpace2),
-    format('~w/~w', [CurrHP2, MaxHP2]),
-    nl,
-    findall(X, pokemonCurrentStatus(Pokemon1, X, _), StatusList1),
-    findall(Y, pokemonCurrentStatus(Pokemon2, Y, _), StatusList2),
-    displayStatus(StatusList1, StatusList2, HPBarLength, SpaceBetween),
-    !.
+    currentPokemonOut(PlayerPoke),
+    currentOpponent(OpponentPoke),
+    currentPokemonLoaded(PlayerPoke, PlayerSpecies),
+    currentPokemonLoaded(OpponentPoke, OpponentSpecies),
+    pokemonCurrentLevel(PlayerPoke, Lvl1, _),
+    pokemonCurrentLevel(OpponentPoke, Lvl2, _),
+    capitalizeFirstLetter(PlayerSpecies, PlayerName),
+    capitalizeFirstLetter(OpponentSpecies, OpponentName),
 
+    format('~w (Lv ~d) VS ~w (Lv ~d)~n', [PlayerName, Lvl1, OpponentName, Lvl2]),
+
+    % HP Player
+    pokemonCurrentStats(PlayerPoke, MaxHP1, _, _),
+    pokemonCurrentHP(PlayerPoke, CurrHP1),
+    write(PlayerName), write(': '), renderHealthBar(CurrHP1, MaxHP1),
+
+    % HP Opponent
+    pokemonCurrentStats(OpponentPoke, MaxHP2, _, _),
+    pokemonCurrentHP(OpponentPoke, CurrHP2),
+    write(OpponentName), write(': '), renderHealthBar(CurrHP2, MaxHP2),
+    nl.
 
 
 displayBattleActions :-

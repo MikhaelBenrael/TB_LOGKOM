@@ -1,78 +1,66 @@
-% === FAKTA STATIS === 
-:- include('static-facts').
-
-
-% === FAKTA DINAMIS ===
-:- include('dynamic-facts').
-
-/* Setup map awal: inisialisasi semuanya acak*/
 setupMap :-
-    /* Bersihkan data map lama */
     retractall(mapCell(_, _, _)),
-    /* Set semua petak jadi empty */
+    retractall(playerCoord(_, _)),
     forall(between(0,7,Y),
         forall(between(0,7,X),
-            asserta(mapCell(X, Y, empty))
+            assertz(mapCell(X, Y, empty))
         )
     ),
-
-    /* Masukin grass, common, rare, epic, legendary di petak grass (hidden) */
     grassCount(GC), placeRandom(GC, grass),
-    commonCount(CC), placeRandomOnType(CC, common, empty),
-    rareCount(RC), placeRandomOnType(RC, hidden, grass),
-    epicCount(EC), placeRandomOnType(EC, hidden, grass),
-    legendaryCount(LC), placeRandomOnType(LC, hidden, grass),
-
-    /* Tempatkan player secara acak di petak empty */
+    commonCount(CC), placeCommon(CC),
+    rareCount(RC), placeRandomOn(grass, RC, rare),
+    epicCount(EC), placeRandomOn(grass, EC, epic),
+    legendaryCount(LC), placeRandomOn(grass, LC, legendary),
     placePlayer.
 
-/* Menempatkan N objek Obj secara acak pada cell yang empty (empty) */
 placeRandom(0, _) :- !.
 placeRandom(N, Obj) :-
-    random(0, 8, X),
-    random(0, 8, Y),
-    mapCell(X, Y, empty),
-    !,
+    random(0, 8, X), random(0, 8, Y),
+    mapCell(X, Y, empty), !,
     retract(mapCell(X, Y, empty)),
-    asserta(mapCell(X, Y, Obj)),
-    N1 is N - 1,
-    placeRandom(N1, Obj).
-placeRandom(N, Obj) :- placeRandom(N, Obj). 
+    assertz(mapCell(X, Y, Obj)),
+    N1 is N - 1, placeRandom(N1, Obj).
+placeRandom(N, Obj) :- placeRandom(N, Obj).
 
-/* Menempatkan objek secara random sesuai tipenya */
-placeRandomOnType(0, _, _) :- !.
-placeRandomOnType(N, Obj, TargetType) :-
-    random(0, 8, X),
-    random(0, 8, Y),
-    mapCell(X, Y, TargetType),
-    !,
-    retract(mapCell(X, Y, TargetType)),
-    asserta(mapCell(X, Y, Obj)),
-    N1 is N - 1,
-    placeRandomOnType(N1, Obj, TargetType).
-placeRandomOnType(N, Obj, TargetType) :-
-    placeRandomOnType(N, Obj, TargetType). 
+placeRandomOn(_, 0, _) :- !.
+placeRandomOn(Type, N, Rarity) :-
+    random(0, 8, X), random(0, 8, Y),
+    mapCell(X, Y, Type), !,
+    randomLevel(Rarity, Level),
+    randomPokemon(Rarity, Species),
+    assertz(grassInfo(X, Y, Species, Rarity, Level)),
+    retract(mapCell(X, Y, Type)),
+    assertz(mapCell(X, Y, grass)),
+    N1 is N - 1, placeRandomOn(Type, N1, Rarity).
+placeRandomOn(Type, N, Rarity) :- placeRandomOn(Type, N, Rarity).
 
-/* Tempatkan player di petak empty secara acak */
+placeCommon(0) :- !.
+placeCommon(N) :-
+    random(0, 8, X), random(0, 8, Y),
+    mapCell(X, Y, empty), !,
+    randomPokemon(common, Species),
+    randomLevel(common, Level),
+    assertz(commonstaticencounter(X, Y, Species, Level)),
+    retract(mapCell(X, Y, empty)),
+    assertz(mapCell(X, Y, common)),
+    N1 is N - 1, placeCommon(N1).
+placeCommon(N) :- placeCommon(N).
+
 placePlayer :-
-    random(0, 8, X),
-    random(0, 8, Y),
-    mapCell(X, Y, empty),
-    !,
+    random(0,8,X), random(0,8,Y),
+    mapCell(X, Y, empty), !,
     retract(mapCell(X, Y, empty)),
-    asserta(mapCell(X, Y, player)),
-    retractall(playerCoord(_, _)),
-    asserta(playerCoord(X, Y)).
+    assertz(mapCell(X, Y, player)),
+    assertz(playerCoord(X, Y)).
 
-printMap :-
-    forall(between(0,7,Y),
-        (forall(between(0,7,X),
-            (mapCell(X,Y,CellType),
-             cell_symbol(CellType, Sym),
-             write(Sym), write(' ')
-            )
-         ),
-         nl
-        )
-    ).
+placePlayer :- placePlayer.
 
+% === RANDOMIZATION HELPERS ===
+randomLevel(Rarity, Level) :-
+    (Rarity = legendary -> random(15, 17, Level) ; random(3, 11, Level)).
+
+randomPokemon(Rarity, Species) :-
+    findall(S, pokemonRarity(S, Rarity), List),
+    length(List, Len),
+    random(0, Len, Index),
+    nth0(Index, List, Species).

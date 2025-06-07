@@ -35,14 +35,14 @@ pokemonBaseStats(articuno, 60, 28, 35).
 pokemonBaseStats(mewtwo, 212, 281, 231).
 
 % Evolusi Pokemon
-pokemonEvolution(charmander, chameleon).
+pokemonEvolution(charmander, charmeleon).
 pokemonEvolution(squirtle, wartortle).
 
 % Daftar Rarity Pokemon
 pokemonRarity(charmander, common).
 pokemonRarity(squirtle, common).
 pokemonRarity(pidgey, common).
-pokemonRarity(chameleon, common).
+pokemonRarity(charmeleon, common).
 pokemonRarity(wartortle, common).
 pokemonRarity(pikachu, rare).
 pokemonRarity(geodude, rare).
@@ -106,7 +106,6 @@ skillType(mindShock, psychic).
 
 % Daftar Nilai Kekuatan Skill
 skillStrength(tackle, 35).
-skillStrength(tackle, 35).
 skillStrength(ember, 40).
 skillStrength(waterGun, 40).
 skillStrength(gust, 30).
@@ -163,6 +162,7 @@ typeEffectiveness(ice, rock, 0.5).
 typeEffectiveness(ice, water, 0.5).
 typeEffectiveness(normal, rock, 0.5).
 
+mapSize(8, 8).
 /* Simbol peta */
 cell_symbol(empty, '.').
 cell_symbol(grass, '#').
@@ -195,3 +195,12 @@ skillCooldown(fireSpin, 4).
 skillCooldown(rest, 4).
 
 pokemonAbility(mewtwo, magicGuard).
+
+% === ITEM DROP ===
+item(potion).
+item(ether).
+item(revive).
+
+itemDropRate(potion, 50).
+itemDropRate(ether, 30).
+itemDropRate(revive, 20).

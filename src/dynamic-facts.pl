@@ -17,4 +17,8 @@
 :- dynamic(currentTurn/1).
 :- dynamic(mapCell/3).
 :- dynamic(bossActionPatternMemory/1).
+:- dynamic(player/1).
+:- dynamic(grassInfo/5).
+:- dynamic(commonstaticencounter/4).
+:- dynamic(opponentLevel/1).
 

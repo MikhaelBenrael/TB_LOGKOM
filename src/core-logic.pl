@@ -1,21 +1,112 @@
 % === FAKTA STATIS === 
 :- include('static-facts').
 
-
 % === FAKTA DINAMIS ===
 :- include('dynamic-facts').
 
 % === IMPLEMENTASI RULES ===
 
-showBag :-
-    write('Isi tas kamu:'), nl,
-    findall(Item, playerInventory(_, Item), Items),
-    ( Items == [] -> write('- Kosong -'), nl ; list_inventory(Items) ), nl.
+% ----------------------------------
+% COMMAND DAFTAR / HELP
+% ----------------------------------
 
-list_inventory([]).
-list_inventory([H|T]) :-
-    write('- '), write(H), nl,
-    list_inventory(T).
+daftar :-
+    write('=============== DAFTAR COMMAND ==============='), nl,
+    write('> start.                  : Memulai game'), nl,
+    write('> w. / a. / s. / d.       : Gerak (atas/kiri/bawah/kanan)'), nl,
+    write('> map.                    : Tampilkan map'), nl,
+    write('> status.                 : Tampilkan status pemain'), nl,
+    write('> showBag.                : Lihat isi tas secara lengkap'), nl,
+    write('> showInventory.          : Lihat slot dan isi inventory'), nl,
+    write('> showParty.              : Lihat tim Pokemon yang aktif'), nl,
+    write('> setParty(P, I).         : Tukar Pokemon di party ke inventory (index)'), nl,
+    write('> skill(N).               : Gunakan skill ke-N saat battle'), nl,
+    write('> attack.                 : Serangan biasa saat battle'), nl,
+    write('> defend.                 : Bertahan saat battle'), nl,
+    write('> useItem(Item, Target).  : Gunakan item dari tas'), nl,
+    write('> heal.                   : Menyembuhkan party di PokeCenter'), nl,
+    write('> catch.                  : Tangkap Pokemon liar'), nl,
+    write('> run.                    : Kabur dari Pokemon liar'), nl,
+    write('> quit.                   : Keluar dari permainan'), nl,
+    write('==============================================='), nl.
+
+% -----------------------------
+% INVENTORY & PARTY DISPLAY
+% -----------------------------
+
+showBag :-
+    inventoryList(SlotList, ItemList),
+    write('==================== INVENTORY ===================='), nl,
+    write('Pokeballs:'), nl,
+    printPokeballs(SlotList, ItemList),
+    nl, write('Items:'), nl,
+    printItems(SlotList, ItemList),
+    nl, write('Pokemon:'), nl,
+    printPokemon(SlotList, ItemList),
+    write('=================================================='), nl.
+
+printPokeballs([], []).
+printPokeballs([S|Ss], [pokeball|Is]) :-
+    format('- Slot ~w: Pokeball (Kosong)~n', [S]),
+    printPokeballs(Ss, Is).
+printPokeballs([S|Ss], [PokeID|Is]) :-
+    currentPokemonLoaded(PokeID, _),
+    format('- Slot ~w: Pokeball (Terisi - ~w)~n', [S, PokeID]),
+    printPokeballs(Ss, Is).
+printPokeballs([_|Ss], [_|Is]) :- printPokeballs(Ss, Is).
+
+printItems([], []).
+printItems([S|Ss], [I|Is]) :-
+    item(I),
+    format('- Slot ~w: ~w~n', [S, I]),
+    printItems(Ss, Is).
+printItems([_|Ss], [_|Is]) :- printItems(Ss, Is).
+
+printPokemon([], []).
+printPokemon([S|Ss], [PokeID|Is]) :-
+    currentPokemonLoaded(PokeID, Species),
+    format('- Slot ~w: ~w (ID: ~w)~n', [S, Species, PokeID]),
+    printPokemon(Ss, Is).
+printPokemon([_|Ss], [_|Is]) :- printPokemon(Ss, Is).
+
+showParty :-
+    getPartyList(Party),
+    write('=========== YOUR POKEMON PARTY ==========='), nl,
+    printParty(0, Party),
+    write('=========================================='), nl.
+
+printParty(_, []).
+printParty(Idx, [PokemonID | Rest]) :-
+    ( currentPokemonLoaded(PokemonID, Species) ->
+        format('~w. ~w (ID: ~w)~n', [Idx, Species, PokemonID])
+    ; format('~w. [Kosong]~n', [Idx])
+    ),
+    NextIdx is Idx + 1,
+    printParty(NextIdx, Rest).
+
+showInventory :-
+    getInventoryList(Inventory),
+    inventoryList(SlotList, ItemList),
+    write('============= INVENTORY SLOTS ============='), nl,
+    printInventory(0, SlotList, ItemList),
+    write('==========================================='), nl.
+
+printInventory(_, [], []).
+printInventory(Idx, [Slot | SRest], [Item | IRest]) :-
+    ( Item = pokeball ->
+        format('~w. Slot ~w: Pokeball (Kosong)~n', [Idx, Slot])
+    ; currentPokemonLoaded(Item, Species) ->
+        format('~w. Slot ~w: Pokeball (Terisi - ~w)~n', [Idx, Slot, Species])
+    ; item(Item) ->
+        format('~w. Slot ~w: Item - ~w~n', [Idx, Slot, Item])
+    ; format('~w. Slot ~w: [Tidak dikenali]~n', [Idx, Slot])
+    ),
+    NextIdx is Idx + 1,
+    printInventory(NextIdx, SRest, IRest).
+
+% -----------------------------
+% BATTLE LOGIC
+% -----------------------------
 
 attack :-
     currentPokemonOut(Attacker),
@@ -41,24 +132,37 @@ damage(P1, P2, attack, FinalDamage) :-
     RawDamage is Base * Mod,
     round(RawDamage, FinalDamage).
 
-switch(IdxParty, IdxBag) :-
+% -----------------------------
+% PARTY/INVENTORY MANAGEMENT
+% -----------------------------
+
+setParty(IdxParty, IdxBag) :-
     getPartyList(Party),
     getInventoryList(Bag),
-    nth0(IdxParty, Party, Old),
-    nth0(IdxBag, Bag, New),
-    replace_nth(Party, IdxParty, New, NewParty),
-    replace_nth(Bag, IdxBag, Old, NewBag),
+    length(Party, PartyLen),
+    length(Bag, BagLen),
+    IdxParty >= 0, IdxParty < PartyLen,
+    IdxBag >= 0, IdxBag < BagLen,
+    nth0(IdxParty, Party, PartyMon),
+    nth0(IdxBag, Bag, InvObj),
+    ( currentPokemonLoaded(InvObj, _) -> true
+    ; format('Slot inventori ke-~w tidak berisi Pokemon.~n', [IdxBag]), !, fail
+    ),
+    replace_nth(Party, IdxParty, InvObj, NewParty),
+    replace_nth(Bag, IdxBag, PartyMon, NewBag),
     setPartyList(NewParty),
     setInventoryList(NewBag),
-    format('Menukar ~w dengan ~w.~n', [Old, New]).
+    format('Berhasil menukar ~w dari inventory ke party (slot ~w).~n', [InvObj, IdxParty]).
 
-% --- HELPER: replace_nth ---
+% -----------------------------
+% HELPER FUNCTIONS
+% -----------------------------
+
 replace_nth([_|T], 0, X, [X|T]).
 replace_nth([H|T], I, X, [H|R]) :-
     I > 0, I1 is I - 1,
     replace_nth(T, I1, X, R).
 
-% --- HELPER: party & inventory as list ---
 :- dynamic(partyList/1).
 :- dynamic(inventoryList/1).
 
@@ -67,12 +171,10 @@ setPartyList(L) :- retractall(partyList(_)), assertz(partyList(L)).
 getInventoryList(L) :- inventoryList(L).
 setInventoryList(L) :- retractall(inventoryList(_)), assertz(inventoryList(L)).
 
-% --- HELPER ---
 pokemonPartyType(Pokemon, Type) :-
     playerParty(Pokemon, Species),
     pokemonType(Species, Type).
 
-% --- HELPER ---
 applyDamage(Pokemon, Dmg) :-
     pokemonCurrentHP(Pokemon, HP),
     NewHP is max(0, HP - Dmg),
