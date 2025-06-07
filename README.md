@@ -212,7 +212,7 @@ Contoh penggunaan:
 
 ## Links
 
-Berikut link pengerjaan tugs besar berikut ini.
+Berikut link pengerjaan tugas besar.
 
 - Repository: https://github.com/GAIB22/praktikum-if1221-logika-komputasional-kalah-cepat.git
 
