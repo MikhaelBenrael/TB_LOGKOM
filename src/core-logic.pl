@@ -29,6 +29,8 @@ daftar :-
 % -----------------------------
 
 showBag :-
+    checkNotInBattle,
+    checkInGame,
     inventoryList(_, ItemList),
     getUniqueListWithAmount(ItemList, UniqueItemList, AmountList),
     write('==================== INVENTORY ==================='), nl,
@@ -47,6 +49,8 @@ printItems([I|Is], [A|As]) :-
 printItems([_|Ss], [_|Is]) :- printItems(Ss, Is), !.
 
 showParty :-
+    checkNotInBattle,
+    checkInGame,
     findall(X, playerParty(X), Party),
     write('=========== YOUR POKEMON PARTY ==========='), nl,
     printPokemonList(0, Party),
@@ -91,6 +95,8 @@ swapOrder(_, _) :-
     format('Penukaran gagal! Pilihlah dua slot party yang valid!~n',[]), !.
 
 setParty(IdxParty, IdxBag) :-
+    checkNotInBattle,
+    checkInGame,
     findall(X, playerParty(X), Party),
     findall(Z, playerInventory(Z, _), BagIdx),
     findall(Y, playerInventory(_, Y), Bag),
