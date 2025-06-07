@@ -8,7 +8,6 @@
 :- include('skill-logic.pl').
 :- include('leveling.pl').
 :- include('ui.pl').
-:- include('side-quests.pl').
 :- include('start-game.pl').
 
 devTool(getMewtwo) :-
