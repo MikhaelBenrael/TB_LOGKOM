@@ -200,6 +200,7 @@ Contoh penggunaan:
 | ?- showParty.
 
 ```
+Perintah-perintah lainnya dapat dilihat pada Laporan Tugas Besar, ataupun melalui perintah "daftar.".
 
 ## Contributors
 
