@@ -88,6 +88,8 @@ directionDelta(right, 1, 0).
 
 % === MOVE RULE ===
 move(Direction) :-
+    checkNotInBattle,
+    checkInGame,
     currentTurn(T), T > 0,
     playerCoord(X, Y),
     directionDelta(Direction, DX, DY),
@@ -245,6 +247,8 @@ catchPokemon(Pokemon) :-
 
 % === SHOW MAP ===
 showMap :-
+    checkNotInBattle,
+    checkInGame,
     currentTurn(T1),
     format('Move left: ~d~n', [T1]),
     forall(between(0,7,Y),
@@ -256,4 +260,9 @@ showMap :-
 gameEnd :-
     format('Anda kembali ke rumah kecewa tidak dapat menjadi master Pokemon...~n', []),
     retractall(playingGame(_)), !.
-    
+
+checkInGame :-
+    playingGame(_), !.
+checkInGame :-
+    write('Game belum dimulai. Gunakan startGame. untuk memulai!'), nl,
+    fail.
