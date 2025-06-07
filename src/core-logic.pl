@@ -29,76 +29,40 @@ daftar :-
 % -----------------------------
 
 showBag :-
-    inventoryList(SlotList, ItemList),
-    write('==================== INVENTORY ===================='), nl,
-    write('Pokeballs:'), nl,
-    printPokeballs(SlotList, ItemList),
-    nl, write('Items:'), nl,
-    printItems(SlotList, ItemList),
+    inventoryList(_, ItemList),
+    getUniqueListWithAmount(ItemList, UniqueItemList, AmountList),
+    write('==================== INVENTORY ==================='), nl,
     nl, write('Pokemon:'), nl,
-    printPokemon(SlotList, ItemList),
+    printPokemonList(0, UniqueItemList),
+    nl, write('Items:'), nl,
+    printItems(UniqueItemList, AmountList),
     write('=================================================='), nl.
 
-printPokeballs([], []).
-printPokeballs([S|Ss], [pokeball|Is]) :-
-    format('- Slot ~w: Pokeball (Kosong)~n', [S]),
-    printPokeballs(Ss, Is).
-printPokeballs([S|Ss], [PokeID|Is]) :-
-    currentPokemonLoaded(PokeID, _),
-    format('- Slot ~w: Pokeball (Terisi - ~w)~n', [S, PokeID]),
-    printPokeballs(Ss, Is).
-printPokeballs([_|Ss], [_|Is]) :- printPokeballs(Ss, Is).
-
-printItems([], []).
-printItems([S|Ss], [I|Is]) :-
+printItems([], []) :- !.
+printItems([I|Is], [A|As]) :-
     item(I),
-    format('- Slot ~w: ~w~n', [S, I]),
-    printItems(Ss, Is).
-printItems([_|Ss], [_|Is]) :- printItems(Ss, Is).
-
-printPokemon([], []).
-printPokemon([S|Ss], [PokeID|Is]) :-
-    currentPokemonLoaded(PokeID, Species),
-    format('- Slot ~w: ~w (ID: ~w)~n', [S, Species, PokeID]),
-    printPokemon(Ss, Is).
-printPokemon([_|Ss], [_|Is]) :- printPokemon(Ss, Is).
+    capitalizeFirstLetter(I, IName),
+    format('- ~w  x~w~n', [IName, A]),
+    printItems(Is, As), !.
+printItems([_|Ss], [_|Is]) :- printItems(Ss, Is), !.
 
 showParty :-
-    getPartyList(Party),
+    findall(X, playerParty(X), Party),
     write('=========== YOUR POKEMON PARTY ==========='), nl,
-    printParty(0, Party),
+    printPokemonList(0, Party),
     write('=========================================='), nl.
 
-printParty(_, []).
-printParty(Idx, [PokemonID | Rest]) :-
-    ( currentPokemonLoaded(PokemonID, Species) ->
-        format('~w. ~w (ID: ~w)~n', [Idx, Species, PokemonID])
-    ; format('~w. [Kosong]~n', [Idx])
-    ),
+printPokemonList(_, []).
+printPokemonList(Idx, [PokemonID | Rest]) :-
+    currentPokemonLoaded(PokemonID, _),
     NextIdx is Idx + 1,
-    printParty(NextIdx, Rest).
-
-showInventory :-
-    getInventoryList(Inventory),
-    inventoryList(SlotList, ItemList),
-    write('============= INVENTORY SLOTS ============='), nl,
-    printInventory(0, SlotList, ItemList),
-    write('==========================================='), nl.
-
-printInventory(_, [], []).
-printInventory(Idx, [Slot | SRest], [Item | IRest]) :-
-    ( Item = pokeball ->
-        format('~w. Slot ~w: Pokeball (Kosong)~n', [Idx, Slot])
-    ; currentPokemonLoaded(Item, Species) ->
-        format('~w. Slot ~w: Pokeball (Terisi - ~w)~n', [Idx, Slot, Species])
-    ; item(Item) ->
-        format('~w. Slot ~w: Item - ~w~n', [Idx, Slot, Item])
-    ; format('~w. Slot ~w: [Tidak dikenali]~n', [Idx, Slot])
-    ),
-    NextIdx is Idx + 1,
-    printInventory(NextIdx, SRest, IRest).
-
-
+    getName(PokemonID, Name),
+    pokemonCurrentHP(PokemonID, CurrHP),
+    pokemonCurrentStats(PokemonID, MaxHP, _, _),
+    pokemonCurrentLevel(PokemonID, Level, _),
+    format('~w. ~w (Lvl ~w) ~w/~w HP~n', [NextIdx, Name, Level, CurrHP, MaxHP]), 
+    printPokemonList(NextIdx, Rest),!.
+printPokemonList(_, _) :- !.
 
 % -----------------------------
 % PARTY/INVENTORY MANAGEMENT

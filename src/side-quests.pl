@@ -147,9 +147,10 @@ displayActiveSideQuests([FSQ|LSQ], [FP|LP], [MaxLengthSQ, MaxLengthP]) :-
     displayActiveSideQuests(LSQ, LP, [MaxLengthSQ, MaxLengthP]),
     !.
     
-    
+ 
 
 showSideQuests :-
+    currentSideQuestActive(_,_),
     findall(X, (currentSideQuestActive(Y, _), sideQuestText(Y, X)), ActiveQuestStringList),
     findall(Z, (currentSideQuestActive(_, Z)), ProgressList),
     getMaxLengthInList(ActiveQuestStringList, MaxStringLength),
@@ -160,6 +161,8 @@ showSideQuests :-
     displayActiveSideQuests(ActiveQuestStringList, ProgressList, [Column1Length, Column2Length]),
     printBorder([Column1Length, Column2Length]),
     !.
+showSideQuests :-
+    format('Kamu tidak memiliki Side Quest untuk saat ini.~n', []), !.
     
 
 

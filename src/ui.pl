@@ -32,6 +32,7 @@ renderHealthBar(CurrHP, MaxHP) :-
     format(' ~d/~d HP~n', [CurrHP, MaxHP]).
     
 displayHealthBar :-
+    nl,
     currentPokemonOut(PlayerPoke),
     currentOpponent(OpponentPoke),
     currentPokemonLoaded(PlayerPoke, PlayerSpecies),

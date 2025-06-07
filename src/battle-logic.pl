@@ -98,10 +98,8 @@ battleTurn(PlayerDecision) :-
     battleAction(OpponentPokemon, PlayerPokemon, OpponentDecision), nl); 
     true),
     battleTurnEnd,
-    (opponentLoseCheck; 
-    (playerLoseCheck; true)),
-    displayHealthBar,
-    displayBattleActions,
+    (opponentLoseCheck; playerLoseCheck; true),
+    ((playerInBattle(_), displayHealthBar,displayBattleActions); true),
     !.
 
 
@@ -117,8 +115,12 @@ playerLoseCheck :-
     battleLost), !.
 
 opponentLoseCheck :-
+    currentPokemonOut(Pokemon1),
+    getName(Pokemon1, Name1),
     currentOpponent(Pokemon),
     pokemonCurrentHP(Pokemon, 0),
+    getName(Pokemon, Name),
+    format('~w telah mengalahkan ~w!~n', [Name1, Name]),
     battleWon, !.
 
 battleWon :-
@@ -127,7 +129,7 @@ battleWon :-
         halt)
     ; (currentPokemonOut(PlayerPokemon),
       addExpAfterBattle(PlayerPokemon),
-      dropItem,
+      (dropItem; true),
       currentOpponent(Opponent),
       catchPokemon(Opponent),
       exitbattle)
@@ -186,7 +188,8 @@ battle(Species, Level) :-
     format('Pertarungan yang epik baru saja dimulai!~n', []),
     generatePokemon(Species, Level, Opponent),
     asserta(currentOpponent(Opponent)),
-    asserta(playerInBattle(player)),
+    player(Player),
+    asserta(playerInBattle(Player)),
     findall(X, playerParty(X), [FirstSlot|_]),
     asserta(currentPokemonOut(FirstSlot)),
     pokemonCurrentStats(FirstSlot, _, AtkP, DefP),
@@ -211,12 +214,12 @@ dropItem :-
     findall(Item, item(Item), ItemList),
     tryDropItems(ItemList), !.
 
-tryDropItems([]).
+tryDropItems([]) :- !.
 tryDropItems([Item|Rest]) :-
     itemDropRate(Item, Rate),
     random(0, 100, Rand),
-    ( (Rand < Rate ->
-        format('Kamu mendapatkan item: ~w!~n', [Item]),
-        insertToInventory(Item, 1))
-    ; true),
-    tryDropItems(Rest).
+    Rand < Rate,
+    format('Kamu mendapatkan item: ~w!~n', [Item]),
+    insertToInventory(Item, 1),
+    tryDropItems(Rest), !.
+tryDropItems([_|Rest]) :- tryDropItems(Rest), !.

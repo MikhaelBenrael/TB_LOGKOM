@@ -107,6 +107,17 @@ listIsEqual([F1|L1], [F2|L2]) :-
     F1 == F2,
     listIsEqual(L1, L2), !.
 
+getFirstElement([], []) :- !.
+getFirstElement([F1|_], F1) :- !.
+
+getUniqueListWithAmount([], [], []) :- !.
+getUniqueListWithAmount([F1|L1], NewList, AmountList) :-
+    getUniqueListWithAmount(L1, CurrList, CurrAmount), 
+    getFirstElement(CurrList, F2),
+    ((F1 == F2, NewList = CurrList, addValToIdx(CurrAmount, 0, 1, 1, AmountList));
+    (append([F1], CurrList, NewList), append([1], CurrAmount, AmountList))),
+    !.
+
 generateNewPokemonId(PokemonId) :- 
     (currentPokemonId(I); I is 0),
     retractall(currentPokemonId(_)),
@@ -158,10 +169,10 @@ makeList(N, Elem, [Elem | Tail]) :-
     N1 is N - 1,
     makeList(N1, Elem, Tail).
 
-fillRest([], []) :- !.
-fillRest([F1|L1], [F2|L2]) :-
+fillRestInventory([], []) :- !.
+fillRestInventory([F1|L1], [F2|L2]) :-
     assertz(playerInventory(F1, F2)),
-    fillRest(L1, L2), !.
+    fillRestInventory(L1, L2), !.
 
 splitList([], _, [], []) :- !.
 splitList([Seperator|Rest], Seperator, [], [Seperator|Rest]) :- !.
@@ -178,20 +189,27 @@ splitPokemonAndItem([F|L], [F|NewL], Rest) :-
 
 
 insertToInventory(_, 0) :- !.
+insertToInventory(Item, 1) :-
+    inventoryList(FullIdList, FullItemList),
+    splitList(FullItemList, Item, _, ListB),
+    ListB == [],
+    splitList(FullItemList, empty, FirstHalf, [_|SecondHalf]),
+    append([Item], SecondHalf, NewSecondHalf),
+    append(FirstHalf, NewSecondHalf, NewItemList),
+    retractall(playerInventory(_,_)),
+    fillRestInventory(FullIdList, NewItemList),
+    !.
 insertToInventory(Item, Amount) :-
-    findall(ID, playerInventory(ID, empty), EmptySlots),
-    length(EmptySlots, EmptyCount),
-    (EmptyCount >= Amount ->
-        insertItemsToSlots(Item, Amount, EmptySlots)
-    ;
-        format('Inventory penuh! Tidak dapat menambahkan ~w.~n', [Item]), fail
-    ).
-insertItemsToSlots(_, 0, _) :- !.
-insertItemsToSlots(Item, N, [SlotID | RestSlots]) :-
-    retract(playerInventory(SlotID, empty)),
-    asserta(playerInventory(SlotID, Item)),
-    N1 is N - 1,
-    insertItemsToSlots(Item, N1, RestSlots).
+    Next is Amount - 1,
+    insertToInventory(Item, Next),
+    inventoryList(FullIdList, FullItemList),
+    splitList(FullItemList, Item, FirstHalf, SecondHalf),
+    append([Item], SecondHalf, SecondHalf1),
+    removeLastElement(SecondHalf1, NewSecondHalf),
+    append(FirstHalf, NewSecondHalf, NewItemList),
+    retractall(playerInventory(_,_)),
+    fillRestInventory(FullIdList, NewItemList),
+    !.
 
 
 removeFromInventory(_, 0) :- !.
@@ -203,7 +221,7 @@ removeFromInventory(Item, Amount) :-
     append(SecondHalf, [empty], NewSecondHalf),
     append(FirstHalf, NewSecondHalf, NewItemList),
     retractall(playerInventory(_,_)),
-    fillRest(FullIdList, NewItemList),
+    fillRestInventory(FullIdList, NewItemList),
     !.
 
 inventoryList(ListId, ListItem) :-
@@ -217,7 +235,7 @@ insertPokemonToInventory(Pokemon) :-
     removeLastElement(ListItem, NewListItem),
     append(NewListPokemon, NewListItem, NewListObject),
     retractall(playerInventory(_,_)),
-    fillRest(ListId, NewListObject),
+    fillRestInventory(ListId, NewListObject),
     !.
 
 printInventory([], []) :- !.

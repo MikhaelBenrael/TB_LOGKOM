@@ -1,11 +1,13 @@
-
-
 % === VALIDASI STARTER ===
 validateStarterChoice(1, charmander) :- !.
 validateStarterChoice(2, squirtle) :- !.
 validateStarterChoice(3, pidgey) :- !.
 validateStarterChoice(_, _) :-
     write('Pilihan tidak valid. Masukkan angka 1 sampai 3.'), nl, fail.
+
+startGame :-
+    playingGame(_),
+    format('Game sudah dimulai!~n', []), !.
 
 startGame :-
     retractall(player(_)),
@@ -31,6 +33,7 @@ startGame :-
     write('Masukkan nama pemainmu (gunakan titik di akhir): '), nl,
     read(Name),
     asserta(player(Name)),
+    asserta(playingGame(Name)),
 
     % Starter selection
     write('Sebelum mulai, pilih dua starter Pokemon-mu.'), nl, nl,
@@ -230,3 +233,8 @@ showMap :-
             (mapCell(X, Y, C), cell_symbol(C, S), write(S), write(' '))
         ), nl)
     ).
+
+gameEnd :-
+    format('Anda kembali ke rumah kecewa tidak dapat menjadi master Pokemon~n.', []),
+    retractall(playingGame(_)), !.
+    

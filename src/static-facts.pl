@@ -204,6 +204,8 @@ skillCooldown(rest, 4).
 pokemonAbility(mewtwo, magicGuard).
 
 % === ITEM DROP ===
+item(pokeball).
+item(rareCandy).
 item(potion).
 item(ether).
 item(revive).
