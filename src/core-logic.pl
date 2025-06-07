@@ -6,12 +6,10 @@
 
 daftar :-
     write('=============== DAFTAR COMMAND ==============='), nl,
-    write('> start.                  : Memulai game'), nl,
-    write('> w. / a. / s. / d.       : Gerak (atas/kiri/bawah/kanan)'), nl,
-    write('> map.                    : Tampilkan map'), nl,
-    write('> status.                 : Tampilkan status pemain'), nl,
+    write('> startGame.              : Memulai game'), nl,
+    write('> move("Direction").      : Gerak (up/left/down/right)'), nl,
+    write('> showMap.                : Tampilkan map'), nl,
     write('> showBag.                : Lihat isi tas secara lengkap'), nl,
-    write('> showInventory.          : Lihat slot dan isi inventory'), nl,
     write('> showParty.              : Lihat tim Pokemon yang aktif'), nl,
     write('> setParty(P, I).         : Tukar Pokemon di party ke inventory (index)'), nl,
     write('> skill(N).               : Gunakan skill ke-N saat battle'), nl,
@@ -19,9 +17,6 @@ daftar :-
     write('> defend.                 : Bertahan saat battle'), nl,
     write('> useItem(Item, Target).  : Gunakan item dari tas'), nl,
     write('> heal.                   : Menyembuhkan party di PokeCenter'), nl,
-    write('> catch.                  : Tangkap Pokemon liar'), nl,
-    write('> run.                    : Kabur dari Pokemon liar'), nl,
-    write('> quit.                   : Keluar dari permainan'), nl,
     write('==============================================='), nl.
 
 % -----------------------------
